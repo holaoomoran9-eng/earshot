@@ -1,0 +1,125 @@
+{
+  "created": "2026-12-09T12:00:00.412Z",
+  "count": 214,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "8f4a5a76-2f4c-4f4e-9c3e-5b7b0a3d1c01",
+      "score": 100,
+      "title": "Teardrop",
+      "length": 330773,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Massive Attack",
+          "artist": {
+            "id": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+            "name": "Massive Attack",
+            "sort-name": "Massive Attack"
+          }
+        }
+      ],
+      "first-release-date": "1998-04-20",
+      "releases": [
+        {
+          "id": "2c1a4f3e-6b1d-4e0a-a0b5-0d5f1c3e9a11",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Teardrop",
+          "status": "Official",
+          "release-group": {
+            "id": "5b2e0c4d-7a43-4f0e-8d3a-1e5f4a6b7c21",
+            "type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "title": "Teardrop",
+            "primary-type": "Single"
+          },
+          "date": "1998-04-27",
+          "country": "GB",
+          "track-count": 4,
+          "media": [
+            {
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "a1d3e5f7-0b2c-4d6e-8f0a-1b3c5d7e9f31",
+                  "number": "1",
+                  "title": "Teardrop",
+                  "length": 330773
+                }
+              ],
+              "track-count": 4,
+              "track-offset": 0
+            }
+          ]
+        },
+        {
+          "id": "6b2f4d58-7e0a-4c1b-9d3e-2f4a6b8c0d41",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Mezzanine",
+          "status": "Official",
+          "release-group": {
+            "id": "7c3a5e6f-8b9d-4a0c-b1d2-3e4f5a6b7c51",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Mezzanine",
+            "primary-type": "Album"
+          },
+          "date": "1998-04-20",
+          "country": "GB",
+          "release-events": [
+            {
+              "date": "1998-04-20",
+              "area": {
+                "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                "name": "United Kingdom",
+                "sort-name": "United Kingdom",
+                "iso-3166-1-codes": ["GB"]
+              }
+            }
+          ],
+          "track-count": 11,
+          "media": [
+            {
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "b2e4f6a8-1c3d-4e7f-9a0b-2c4d6e8f0a61",
+                  "number": "3",
+                  "title": "Teardrop",
+                  "length": 330773
+                }
+              ],
+              "track-count": 11,
+              "track-offset": 2
+            }
+          ]
+        }
+      ],
+      "isrcs": ["GBAAA9800030"],
+      "tags": [{ "count": 3, "name": "trip hop" }]
+    },
+    {
+      "id": "9e5b6c87-3a5d-4f6f-8d4e-6c8d1b4e2d71",
+      "score": 88,
+      "title": "Teardrop",
+      "length": 329000,
+      "video": null,
+      "disambiguation": "live",
+      "artist-credit": [
+        {
+          "name": "Massive Attack",
+          "artist": {
+            "id": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+            "name": "Massive Attack",
+            "sort-name": "Massive Attack"
+          }
+        }
+      ],
+      "releases": []
+    }
+  ]
+}
