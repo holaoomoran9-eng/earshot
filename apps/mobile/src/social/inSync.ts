@@ -1,12 +1,14 @@
-import type { Track } from '@earshot/protocol';
+import { normKey, type Track } from '@earshot/protocol';
 
-const norm = (s: string) => s.normalize('NFKC').toLocaleLowerCase().trim();
-
+/**
+ * Same track by the backend's norm_key rules (SPEC §7), so the catalogue text of a catch matches
+ * the player text this phone published ("Song - Remastered 2011" and "Song").
+ */
 export function sameTrack(
   a: { title: string; artist: string },
   b: { title: string; artist: string },
-) {
-  return norm(a.title) === norm(b.title) && norm(a.artist) === norm(b.artist);
+): boolean {
+  return normKey(a.artist, a.title) === normKey(b.artist, b.title);
 }
 
 /**
@@ -20,6 +22,6 @@ export function inSyncKey(
   shown: readonly string[],
 ): string | null {
   if (!published || !sameTrack(caught, published)) return null;
-  const key = `${norm(caught.title)}\u0000${norm(caught.artist)}`;
+  const key = normKey(caught.artist, caught.title);
   return shown.includes(key) ? null : key;
 }

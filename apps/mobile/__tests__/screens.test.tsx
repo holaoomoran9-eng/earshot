@@ -113,6 +113,15 @@ describe('Dial screen: each home state (SPEC §9)', () => {
     expect(screen.getByLabelText(strings.dial.echoA11y('Fire', false))).toBeDisabled();
   });
 
+  it('cover art from the catalogue is shown in the hero and on the dial (M5)', async () => {
+    const url = 'https://coverartarchive.org/release/abc/front-250';
+    const p = dial({}, { encounters: [catchAt('a', 4, { track: { ...track, artworkUrl: url } })] });
+    await r(<DialScreen {...p} />);
+    // Hero and dial marker both load the catalogue cover.
+    const uses = JSON.stringify(screen.toJSON()).split(url).length - 1;
+    expect(uses).toBeGreaterThanOrEqual(2);
+  });
+
   it('no catch yet today', async () => {
     await r(<DialScreen {...dial({}, { encounters: [catchAt('yesterday', 24 * 60)] })} />);
     expect(screen.getByText(strings.dial.noCatchTitle)).toBeTruthy();

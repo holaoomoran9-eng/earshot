@@ -223,6 +223,12 @@ describe('In sync', () => {
     expect(key).not.toBeNull();
     expect(inSyncKey(track, track, [key!])).toBeNull();
   });
+
+  it('matches catalogue text against the player text this phone published', () => {
+    const caught = { title: 'Here Comes the Sun', artist: 'The Beatles' };
+    const published = { title: 'Here Comes The Sun - Remastered 2009', artist: 'The Beatles' };
+    expect(inSyncKey(caught, published, [])).not.toBeNull();
+  });
 });
 
 describe('Open in links (SPEC §9)', () => {
