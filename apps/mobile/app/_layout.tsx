@@ -85,7 +85,10 @@ export default function RootLayout() {
         <Stack.Screen name="settings" />
         <Stack.Screen name="allowed-apps" />
         <Stack.Screen name="licences" />
-        <Stack.Screen name="diagnostics" options={{ headerShown: true, title: 'Diagnostics' }} />
+        {/* Debug builds only: release bundles have no diagnostics route (metro.config.js). */}
+        {__DEV__ ? (
+          <Stack.Screen name="diagnostics" options={{ headerShown: true, title: 'Diagnostics' }} />
+        ) : null}
       </Stack>
       <StatusBar style="light" />
     </>

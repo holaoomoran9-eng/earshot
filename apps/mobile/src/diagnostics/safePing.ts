@@ -1,4 +1,4 @@
-import type { Pingable } from './native';
+import type { Pingable } from '../native';
 
 export interface PingResult {
   ok: boolean;
