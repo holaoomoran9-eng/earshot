@@ -13,6 +13,7 @@ export default tseslint.config(
       'apps/mobile/.expo/**',
       'apps/mobile/expo-env.d.ts',
       'apps/backend/drizzle/**',
+      'docs/design/**',
       '**/build/**',
       '**/.build/**',
     ],

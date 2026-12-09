@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>On air: the dial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2F3EE;text-decoration:none}a:hover{color:#D5FF40}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0D0E11; color: #F2F3EE; font-family: 'Bricolage Grotesque', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0">
+<a href="Silence.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1.5px solid #FF4B2B; border-radius: 22px; font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #FF4B2B"><span style="width: 9px; height: 9px; border-radius: 50%; background: #FF4B2B"></span>ON AIR</a>
+<div style="font-family: 'DM Mono', monospace; font-size: 13px; color: #A3A7B0">2 h 41 left</div>
+<button aria-label="Settings" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #16181D; color: #F2F3EE; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg></button>
+</div>
+
+<div style="margin: 12px 20px 0; padding: 12px; background: #16181D; border-radius: 16px; display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 6px; background: #D5FF40; position: relative; overflow: hidden; flex: none"><div style="position: absolute; left: 8px; top: 20px; width: 28px; height: 28px; border-radius: 50%; background: #0D0E11"></div></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #A3A7B0">YOU ARE BROADCASTING</div>
+<div style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kite Season · Halden</div>
+</div>
+<div style="text-align: right; flex: none">
+<div style="font-family: 'DM Mono', monospace; font-size: 20px; line-height: 1.1; color: #D5FF40">12</div>
+<div style="font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">reached</div>
+</div>
+</div>
+
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #A3A7B0">CAUGHT AT {{cur.time}} · {{cur.ago}}</div>
+<div aria-hidden="true" style="width: 216px; height: 216px; border-radius: 10px; position: relative; overflow: hidden; background: {{cur.bg}}">
+<div style="position: absolute; left: -30px; top: 96px; width: 280px; height: 44px; transform: rotate(-24deg); background: {{cur.a}}"></div>
+<div style="position: absolute; right: 22px; top: 22px; width: 64px; height: 64px; border-radius: 50%; background: {{cur.b}}"></div>
+<div style="position: absolute; left: 16px; bottom: 14px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: {{cur.b}}">{{cur.album}}</div>
+</div>
+<div style="text-align: center; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em">{{cur.title}}</h1>
+<div style="font-size: 16px; color: #A3A7B0">{{cur.artist}}</div>
+</div>
+</div>
+
+<div style="position: relative; height: 100px; margin-top: 14px; border-top: 1px solid #2A2D35; border-bottom: 1px solid #2A2D35; background: #121318">
+<div aria-hidden="true" style="position: absolute; left: 20px; top: 0; width: 351px; height: 8px; background-image: repeating-linear-gradient(90deg, #4A4E59 0 1px, transparent 1px 5.8333px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 20px; top: 0; width: 351px; height: 14px; background-image: repeating-linear-gradient(90deg, #A3A7B0 0 1px, transparent 1px 29.1667px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 20px; top: 0; width: 352px; height: 22px; background-image: repeating-linear-gradient(90deg, #F2F3EE 0 2px, transparent 2px 87.5px)"></div>
+<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{cur.left}}px; width: 2px; margin-left: -1px; background: #FF4B2B"></div>
+<sc-for list="{{catches}}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.pick }}" aria-label="{{c.aria}}" style="position: absolute; top: 26px; left: {{c.left}}px; width: 44px; height: 44px; margin-left: -22px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 4px; background: {{c.bg}}; outline: {{c.ring}}; outline-offset: 2px; position: relative; overflow: hidden"><span style="position: absolute; left: -4px; top: 10px; width: 34px; height: 6px; transform: rotate(-24deg); background: {{c.a}}"></span></span></button>
+</sc-for>
+<div aria-hidden="true" style="position: absolute; left: 20px; top: 78px; font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">07:30</div>
+<div aria-hidden="true" style="position: absolute; left: 107px; top: 78px; transform: translateX(-50%); font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">08:00</div>
+<div aria-hidden="true" style="position: absolute; left: 195px; top: 78px; transform: translateX(-50%); font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">08:30</div>
+<div aria-hidden="true" style="position: absolute; left: 282px; top: 78px; transform: translateX(-50%); font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">09:00</div>
+<div aria-hidden="true" style="position: absolute; right: 20px; top: 78px; font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">09:30</div>
+</div>
+
+<div style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em">
+<div style="color: #A3A7B0">SEND AN ECHO</div>
+<div style="color: #D5FF40">{{echoNote}}</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{echoes}}" as="e" hint-placeholder-count="5">
+<button onClick="{{ e.pick }}" style="height: 56px; padding: 0; border-radius: 14px; border: 1.5px solid {{e.border}}; background: {{e.bg}}; color: {{e.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{e.d}}"></path></svg><span style="font-family: 'DM Mono', monospace; font-size: 11px">{{e.label}}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="padding: 12px 20px 0">
+<button style="width: 100%; height: 52px; border: 0; border-radius: 14px; background: #D5FF40; color: #0D0E11; font-size: 16px; font-weight: 700">Open in my music app</button>
+</div>
+
+<div style="margin-top: auto; height: 64px; border-top: 1px solid #2A2D35; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #F2F3EE"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9v6M8 6v12M12 3v18M16 6v12M20 9v6"></path></svg>DIAL</a>
+<a href="Echoes.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A3A7B0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2"></circle><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"></path></svg>ECHOES</a>
+<a href="Tape.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A3A7B0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle></svg>TAPE</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const sel = s.sel ?? 2;
+const sent = s.echo || {};
+const data = [
+{ time: '07:58', ago: '48 MIN AGO', title: 'Paper Lanterns', artist: 'Mireille Sato', album: 'SOFT MACHINES', bg: '#1F3B73', a: '#F2C14E', b: '#F2F3EE', left: 102 },
+{ time: '08:16', ago: '30 MIN AGO', title: 'Salt & Neon', artist: 'Ouma', album: 'HARBOUR LIGHTS', bg: '#0F6B5C', a: '#FF8FA3', b: '#0D0E11', left: 154 },
+{ time: '08:42', ago: '4 MIN AGO', title: 'Night Bus to Anywhere', artist: 'The Low Tide Club', album: 'LAST STOP', bg: '#F2F3EE', a: '#FF4B2B', b: '#0D0E11', left: 230 },
+{ time: '09:05', ago: 'JUST NOW', title: 'Slow Orbit', artist: 'Vera Lune', album: 'TIDAL', bg: '#FFB703', a: '#0D0E11', b: '#F2F3EE', left: 297 }
+];
+const catches = data.map((c, i) => ({ ...c, aria: c.title + ' by ' + c.artist + ', caught at ' + c.time, ring: i === sel ? '2px solid #FF4B2B' : '2px solid transparent', pick: () => this.setState({ sel: i }) }));
+const kinds = [
+{ key: 'love', label: 'Love', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+{ key: 'fire', label: 'Fire', d: 'M12 21c-3.3 0-6-2.5-6-5.8 0-2.6 1.7-4 2.8-5.7.9-1.4 1.2-2.9 1-4.5 2.6 1.2 4.2 3.6 4.4 6 .7-.5 1.2-1.3 1.4-2.2 1.5 1.6 2.4 3.6 2.4 5.9 0 3.5-2.7 6.3-6 6.3z' },
+{ key: 'same', label: 'Same', d: 'M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6 0a5 5 0 1 0 0 10 5 5 0 0 0 0-10z' },
+{ key: 'new', label: 'New', d: 'M12 3v6m0 6v6M3 12h6m6 0h6M6.5 6.5l3 3m5 5 3 3m0-11-3 3m-5 5-3 3' },
+{ key: 'wave', label: 'Hi', d: 'M2 12c1.7-5 3.3-5 5 0s3.3 5 5 0 3.3-5 5 0 3.3 5 5 0' }
+];
+const mine = sent[sel];
+const echoes = kinds.map((k) => {
+const on = mine === k.key;
+return { ...k, bg: on ? '#D5FF40' : '#16181D', fg: on ? '#0D0E11' : '#F2F3EE', border: on ? '#D5FF40' : '#2A2D35', pick: () => this.setState({ echo: { ...sent, [sel]: on ? null : k.key } }) };
+});
+return { cur: catches[sel], catches, echoes, echoNote: mine ? 'ECHO SENT' : 'ONE TAP, NO WORDS' };
+}
+}
+</script>
+</body>
+</html>

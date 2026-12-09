@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "canvas": "https://claude.ai/artifact/WK5TsLwJXt3r8JDUzmVqft",
+  "vocabulary": {
+    "on air": "sharing is on (SPEC section 3, item 1)",
+    "radio silence / off air": "sharing is off (SPEC section 10, rule 1)",
+    "catch": "an encounter: a resolved sighting (SPEC section 7, resolve)",
+    "dial": "the nearby feed, drawn as a time band (SPEC section 9, Nearby screen)",
+    "echo": "a reaction (SPEC section 7, reactions)",
+    "reached": "reachedToday from GET /v1/inbox",
+    "tape": "the local encounter history of one day (SPEC section 8, encounters table)"
+  },
+  "screens": [
+    {
+      "id": "welcome",
+      "title": "Welcome: what strangers get",
+      "reference": "screens/welcome.html",
+      "source": "source/Welcome.dc.html",
+      "route": "app/onboarding/index.tsx",
+      "spec": ["section 9, Screens: Onboarding", "section 10, What onboarding must say"],
+      "inSpec": true,
+      "states": ["default"],
+      "actions": [
+        { "control": "Sounds fair", "does": "go to the next onboarding step (age confirmation)" },
+        { "control": "Not for me", "does": "leave onboarding; nothing is registered" }
+      ]
+    },
+    {
+      "id": "dial-on",
+      "title": "On air: the dial",
+      "reference": "screens/main.html",
+      "source": "source/Main.dc.html",
+      "route": "app/(tabs)/index.tsx (rendered when sharing is on)",
+      "spec": ["section 9, Screens: Nearby (home)", "section 9, Encounter actions", "section 3, items 2 to 6"],
+      "inSpec": true,
+      "states": ["catch selected (default: the latest)", "echo sent for the selected catch", "no catch yet today", "nothing playing", "track not shared (reason from backend)", "offline with N sightings waiting"],
+      "actions": [
+        { "control": "ON AIR pill", "does": "stop sharing at once, no confirmation; show Radio silence" },
+        { "control": "dial marker", "does": "select that catch; needle moves to it; hero updates" },
+        { "control": "echo button", "does": "POST /v1/reactions for the selected catch; one echo per catch; the button stays filled" },
+        { "control": "Open in my music app", "does": "open the Open in sheet (SPEC section 9, Open in links)" },
+        { "control": "settings button", "does": "open Settings" }
+      ]
+    },
+    {
+      "id": "dial-off",
+      "title": "Radio silence",
+      "reference": "screens/silence.html",
+      "source": "source/Silence.dc.html",
+      "route": "app/(tabs)/index.tsx (rendered when sharing is off)",
+      "spec": ["section 3, item 1 and item 8", "section 10, rule 1"],
+      "inSpec": true,
+      "states": ["duration selected: 1 h, 3 h (default), 8 h, No limit", "Bluetooth off", "permission missing", "music access missing"],
+      "actions": [
+        { "control": "duration button", "does": "select the session length; the line beside the button changes" },
+        { "control": "GO ON AIR", "does": "start sharing with sharingUntil = now + duration; show On air" }
+      ]
+    },
+    {
+      "id": "in-sync",
+      "title": "In sync: same song nearby",
+      "reference": "screens/sync.html",
+      "source": "source/Sync.dc.html",
+      "route": "app/in-sync.tsx (modal)",
+      "spec": [],
+      "inSpec": false,
+      "rule": "Shown when a catch resolves to the same catalogue track the user has published right now. Computed on the phone; no new data is sent. At most once per track per session.",
+      "states": ["default"],
+      "actions": [
+        { "control": "Send a Same echo", "does": "POST /v1/reactions with kind same, then close" },
+        { "control": "Keep walking / close", "does": "close" }
+      ]
+    },
+    {
+      "id": "echoes",
+      "title": "Echoes: who your music reached",
+      "reference": "screens/echoes.html",
+      "source": "source/Echoes.dc.html",
+      "route": "app/(tabs)/echoes.tsx",
+      "spec": ["section 9, Screens: Activity", "section 7, Reactions and inbox"],
+      "inSpec": true,
+      "states": ["default", "nothing reached yet today", "receive reactions switched off"],
+      "actions": [],
+      "note": "The week bars need reach per day for the last 7 days. The inbox returns today only, so keep daily totals locally or extend the endpoint."
+    },
+    {
+      "id": "tape",
+      "title": "Today's tape",
+      "reference": "screens/tape.html",
+      "source": "source/Tape.dc.html",
+      "route": "app/(tabs)/tape.tsx",
+      "spec": ["section 8, On the phone: encounters"],
+      "inSpec": false,
+      "rule": "A view of the local encounters table for the current day, in order. Side A is before noon, side B after. Nothing is sent anywhere.",
+      "states": ["default", "empty tape"],
+      "actions": [
+        { "control": "Save the tape cover", "does": "save the cassette as an image to the photo library" },
+        { "control": "trash button", "does": "erase today's encounters after a confirmation" }
+      ]
+    }
+  ],
+  "notDesignedYet": ["Open in sheet", "hide, block and report actions", "Settings", "onboarding steps 2 to 4", "error states of the home screen", "Diagnostics (debug builds)"],
+  "sampleData": {
+    "note": "Invented tracks and artists, for mock-ups only. Cover art in the app comes from the catalogue.",
+    "ownTrack": { "title": "Kite Season", "artist": "Halden" },
+    "catches": [
+      { "time": "07:58", "title": "Paper Lanterns", "artist": "Mireille Sato", "album": "Soft Machines" },
+      { "time": "08:16", "title": "Salt & Neon", "artist": "Ouma", "album": "Harbour Lights" },
+      { "time": "08:42", "title": "Night Bus to Anywhere", "artist": "The Low Tide Club", "album": "Last Stop" },
+      { "time": "09:05", "title": "Slow Orbit", "artist": "Vera Lune", "album": "Tidal" }
+    ]
+  }
+}

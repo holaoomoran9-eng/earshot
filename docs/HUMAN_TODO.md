@@ -44,3 +44,19 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 - [ ] **CI `ios` job**: GitHub cancelled it twice because no macOS runner was assigned. Re-run it
       (`gh run rerun <id> --failed`) and, if it keeps failing, check the account's macOS minutes.
       Private repositories use macOS minutes at a 10× rate on the free plan.
+
+## Design decisions (before M4)
+
+The design handoff (`docs/design/DESIGN.md`, "Spec changes these designs ask for") proposes changes
+to SPEC behaviour. The agent will not build them until the owner decides each one:
+
+- [ ] Three tabs (Dial, Echoes, Tape) replace the Nearby and Activity screens of SPEC §9; Settings
+      opens from the dial.
+- [ ] **In sync** screen: shown when a catch is the same catalogue track the user is publishing.
+      Client-only rule, no API change.
+- [ ] **Today's tape** tab, including saving the cassette as an image (needs a photo-library
+      permission, which SPEC §9 does not list).
+- [ ] **Week bars** on Echoes need reach per day for 7 days: keep daily totals on the phone, or
+      extend `GET /v1/inbox` (an API change).
+- [ ] Designs still missing: Open in sheet; hide, block and report; Settings; onboarding steps 2–4;
+      home-screen error states. Provide them, or accept plain versions built from the tokens.
