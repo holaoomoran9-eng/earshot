@@ -41,3 +41,6 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
       one iPhone, open the app, tap "Diagnostics".
       Expected: "Radio module: pong:earshot-radio:android" (or `:ios`) and
       "Now-playing module: pong:earshot-now-playing:android" (or `:ios`).
+- [ ] **CI `ios` job**: GitHub cancelled it twice because no macOS runner was assigned. Re-run it
+      (`gh run rerun <id> --failed`) and, if it keeps failing, check the account's macOS minutes.
+      Private repositories use macOS minutes at a 10× rate on the free plan.
