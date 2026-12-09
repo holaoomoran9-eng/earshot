@@ -1,0 +1,1 @@
+ALTER TABLE "catalog_tracks" ADD COLUMN "recheck_at" timestamp with time zone;

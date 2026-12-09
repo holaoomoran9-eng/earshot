@@ -63,6 +63,9 @@ export const catalogTracks = pgTable('catalog_tracks', {
   releaseId: text('release_id'),
   artworkUrl: text('artwork_url'),
   checkedAt: ts('checked_at').notNull(),
+  // When an unmatched row may be looked up again: 30 days after a clean miss, 24 hours after
+  // three failed attempts (SPEC §7 rule 7). Null on matched rows, which are never rechecked.
+  recheckAt: ts('recheck_at'),
 });
 
 export const plays = pgTable(
