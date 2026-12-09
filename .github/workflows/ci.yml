@@ -35,6 +35,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: DATABASE_URL=$TEST_DATABASE_URL pnpm --filter @earshot/backend migrate
       - run: pnpm run check:core
+      # Production JS bundles for both platforms contain no Diagnostics code (SPEC §9). The
+      # native release builds of `pnpm run check:release` run locally (docs/progress/M6-release.md).
+      - run: pnpm run check:release --no-android-build
       - name: Simulator (two fake devices end to end)
         env:
           DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
