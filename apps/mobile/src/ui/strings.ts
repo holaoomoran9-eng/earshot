@@ -1,61 +1,299 @@
-/** Every user-facing string lives here (SPEC §9 quality bar). English first. */
+/**
+ * Every user-facing string lives here (SPEC §9 quality bar). English first. Wording on designed
+ * screens is copied from docs/design; screens the design does not cover use plain wording.
+ */
+const WORDS = [
+  'None',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+];
+const word = (n: number) => WORDS[n] ?? String(n);
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
 export const strings = {
   appName: 'Earshot',
-  home: {
-    title: 'Nearby',
-    placeholder: 'Nothing here yet.',
-    sharingOff: 'Sharing is off',
-    sharingOn: (until: string | null) =>
-      until ? `Sharing until ${until}` : 'Sharing until you turn it off',
-    start: 'Start sharing',
-    stop: 'Stop sharing',
-    duration: 'Stay on for',
-    durationLabel: (hours: number | null) => (hours === null ? 'Until off' : `${hours} h`),
-    nowSharing: 'Now sharing',
-    waitingForMusic: 'Waiting for music',
-    aboutToShare: (title: string) => `About to share ${title}…`,
-    paused: (title: string) => `Paused: ${title}. Sharing stops in a minute.`,
-    notShared: (reason: string) => `This track is not shared (${reason}).`,
-    iphoneAppleMusic: 'On iPhone, Earshot works with Apple Music.',
-    stoppedExpired: 'Sharing stopped: the timer ended.',
-    stoppedNative: 'Sharing was stopped from the notification.',
-    stoppedMusicAccess: 'Sharing stopped because music access was turned off.',
-    forceQuit: 'Sharing stopped because Earshot was closed from the app switcher.',
-    permissionDenied: 'Earshot needs the Nearby devices permission to share.',
-    encounters: 'Heard nearby',
-    noEncounters: 'Tracks from people nearby will appear here.',
-    settings: 'Settings',
-    ago: (minutes: number) =>
-      minutes < 1
-        ? 'just now'
-        : minutes < 60
-          ? `${minutes} min ago`
-          : `${Math.floor(minutes / 60)} h ago`,
-  },
-  musicAccess: {
-    title: 'Music access',
-    androidDisclosure:
-      'Earshot uses notification access for one thing: reading the title and artist of music playing in the apps you choose. It does not read or store your notifications.',
-    androidButton: 'Open notification access',
-    iosExplain:
-      'Earshot reads the song playing in Apple Music so people nearby can see it while sharing is on.',
-    iosButton: 'Allow Apple Music access',
-    denied: 'Music access is off. Turn it on in Settings to share.',
-    openSettings: 'Open Settings',
-  },
-  settings: {
-    title: 'Settings',
-    allowedApps: 'Music apps Earshot may read',
-    allowedAppsHelp:
-      'Earshot reads only the apps switched on here. The app name never leaves your phone.',
-    notInstalled: 'not installed',
-  },
   sharing: {
     notificationTitle: 'Earshot is sharing',
     notificationStop: 'Stop',
     channelName: 'Sharing status',
     notificationWaiting: 'Waiting for music',
     notificationSharing: (title: string) => `Sharing: ${title}`,
+    notificationPause: 'Pause',
+    notificationResume: 'Resume',
+    notificationPaused: 'Paused. Nothing is sent or received.',
+  },
+  tabs: {
+    dial: 'DIAL',
+    dialA11y: 'Dial',
+    echoes: 'ECHOES',
+    echoesA11y: 'Echoes',
+  },
+  air: {
+    on: 'ON AIR',
+    onA11y: 'On air. Tap to stop sharing now.',
+    off: 'OFF AIR',
+    offA11y: 'Off air',
+    paused: 'PAUSED',
+    pausedA11y: 'Paused. Tap to resume sharing.',
+    pause: 'PAUSE',
+    pauseA11y: 'Pause sharing',
+    timeLeft: (h: number, m: number) =>
+      h > 0 ? `${h} h ${String(m).padStart(2, '0')} left` : `${m} min left`,
+    noLimit: 'NO LIMIT',
+    settings: 'Settings',
+  },
+  dial: {
+    broadcasting: 'YOU ARE BROADCASTING',
+    reached: 'reached',
+    reachedA11y: (n: number) => `${n} ${plural(n, 'person', 'people')} reached today`,
+    waiting: 'Waiting for music',
+    aboutToShare: 'About to go out',
+    playerPaused: 'Paused. Sharing stops in a minute.',
+    notShared: 'This track is not shared',
+    notSharedReason: (reason: string) =>
+      ({
+        not_in_catalogue: 'It is not in the music catalogue, so nearby phones would see nothing.',
+        catalogue_busy: 'The catalogue is busy. It will try again in a moment.',
+      })[reason] ?? `Reason: ${reason}`,
+    iphoneAppleMusic: 'On iPhone, Earshot works with Apple Music.',
+    sessionPaused: 'Sharing is paused. Nothing is sent or received.',
+    caughtAt: (time: string, ago: string) => `CAUGHT AT ${time} · ${ago}`,
+    ago: (minutes: number) =>
+      minutes < 1
+        ? 'JUST NOW'
+        : minutes < 60
+          ? `${minutes} MIN AGO`
+          : `${Math.floor(minutes / 60)} H AGO`,
+    noCatchTitle: 'Nothing caught yet',
+    noCatchBody: 'Tracks from people nearby who share too will land here.',
+    marker: (title: string, artist: string, time: string) =>
+      `${title} by ${artist}, caught at ${time}`,
+    sendAnEcho: 'SEND AN ECHO',
+    echoHint: 'ONE TAP, NO WORDS',
+    echoSent: 'ECHO SENT',
+    echoA11y: (label: string, sent: boolean) => (sent ? `${label}, sent` : `Send ${label}`),
+    openIn: 'Open in my music app',
+    offSignal: 'NO SIGNAL IN, NO SIGNAL OUT',
+  },
+  silence: {
+    title: 'Radio\nsilence.',
+    titleA11y: 'Radio silence.',
+    // The design says "still on your tape"; the Tape tab is not built (owner, 2026-12-09).
+    body: 'Nothing leaves this phone and nothing comes in. Your catches stay on this phone.',
+    goFor: 'GO ON AIR FOR',
+    duration: (h: number | null) => (h === null ? 'No limit' : `${h} h`),
+    durationA11y: (h: number | null) =>
+      h === null ? 'No limit' : `${h} ${plural(h, 'hour', 'hours')}`,
+    goOnAir: ['GO', 'ON AIR'] as const,
+    goOnAirA11y: 'Go on air',
+    stopsAfter: (h: number | null) =>
+      h === null
+        ? 'Stays on until you stop it.'
+        : `Stops by itself after ${h} ${plural(h, 'hour', 'hours')}.`,
+    cutAnyMoment: 'You can cut the signal at any moment. One tap, no confirmation.',
+    fact1: 'People nearby see your song. Never your name, your phone or where you are.',
+    fact2: 'Your anonymous code changes every 15 minutes.',
+  },
+  notices: {
+    forceQuit: 'Sharing stopped because Earshot was closed from the app switcher.',
+    stoppedExpired: 'Sharing stopped: the timer ended.',
+    stoppedNative: 'Sharing was stopped from the notification.',
+    stoppedMusicAccess: 'Sharing stopped because music access was turned off.',
+    bluetoothOff: 'Bluetooth is off. Turn it on to share and to catch songs nearby.',
+    permissionDenied: 'Earshot needs the Nearby devices permission to share.',
+    permissionDeniedIos: 'Earshot needs Bluetooth access to share. Turn it on in Settings.',
+    musicAccessAndroid: 'Earshot needs notification access to read the song you are playing.',
+    musicAccessIos: 'Earshot needs Apple Music access to read the song you are playing.',
+    cannotBroadcast:
+      'This phone cannot broadcast over Bluetooth. You can still catch songs from people nearby.',
+    offline: (n: number) =>
+      n > 0
+        ? `Offline. ${n} ${plural(n, 'catch is', 'catches are')} waiting and will appear when you reconnect.`
+        : 'Offline. Catches will appear when you reconnect.',
+    openSettings: 'Open Settings',
+    allowAccess: 'Allow access',
+    tryAgain: 'Try again',
+  },
+  echoes: {
+    header: 'ECHOES',
+    headerA11y: 'Echoes',
+    caught: (n: number) =>
+      n === 1 ? 'person caught your music today' : 'people caught your music today',
+    nobody: 'Nobody caught your music yet today',
+    side: (sent: number) => `None of them knows who you are. ${word(sent)} sent something back.`,
+    sideNone: 'None of them knows who you are.',
+    thisWeek: 'THIS WEEK',
+    weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const,
+    weekdayNames: [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ] as const,
+    dayA11y: (day: string, n: number | null) =>
+      n === null ? `${day}: still to come` : `${day}: ${n} reached`,
+    cameBack: 'ECHOES THAT CAME BACK',
+    row: {
+      love: 'Someone nearby sent Love',
+      fire: 'Someone nearby sent Fire',
+      same: 'Someone was playing it too',
+      new: 'New to someone nearby',
+      wave: 'Someone nearby said Hi',
+    },
+    none: 'No echoes yet. They show up here when someone nearby reacts to your song.',
+    off: 'Echoes are switched off in Settings. Nothing is shown or notified.',
+    notifyTitle: 'Earshot',
+    notifyOne: (title: string) => `Someone nearby reacted to ${title}`,
+    notifyMany: (n: number) => `${n} echoes came back to your music`,
+    channelName: 'Echoes',
+  },
+  echoKinds: { love: 'Love', fire: 'Fire', same: 'Same', new: 'New', wave: 'Hi' },
+  inSync: {
+    pill: (time: string) => `IN SYNC · ${time}`,
+    you: 'YOU',
+    someone: 'SOMEONE',
+    title: 'Same song.\nSame street.',
+    titleA11y: 'Same song. Same street.',
+    body: 'Someone within earshot is playing this too, right now.',
+    send: 'Send a Same echo',
+    keepWalking: 'Keep walking',
+    note: 'They learn that someone nearby echoed.\nNot who. Not where.',
+    close: 'Close',
+  },
+  catchSheet: {
+    title: 'This catch',
+    openIn: 'OPEN IN',
+    apps: {
+      spotify: 'Spotify',
+      youtubeMusic: 'YouTube Music',
+      appleMusic: 'Apple Music',
+      deezer: 'Deezer',
+    },
+    copy: 'Copy title and artist',
+    copied: 'Copied',
+    more: 'MORE',
+    hide: 'Hide from my dial',
+    block: 'Block this person',
+    blockConfirm:
+      'They will not see your songs and you will not see theirs. They are never told. Block?',
+    blockYes: 'Block',
+    report: 'REPORT',
+    reasons: { offensive: 'Offensive', not_music: 'Not music', other: 'Something else' },
+    reported: 'Thanks. The report was sent.',
+    cancel: 'Cancel',
+    close: 'Close',
+    failed: 'That did not go through. Check your connection and try again.',
+  },
+  onboarding: {
+    brand: 'earshot',
+    step: (n: number) => `${n} / 4`,
+    stepA11y: (n: number) => `Step ${n} of 4`,
+    welcome: {
+      title: ['People near you', 'hear your song.'] as const,
+      never: 'Never you.',
+      theyGet: 'THEY GET',
+      sampleTitle: 'Kite Season',
+      sampleArtist: 'Halden',
+      sampleCaught: 'CAUGHT 08:42',
+      theyNever: 'THEY NEVER GET',
+      never1: 'Your name',
+      never2: 'Your phone',
+      never3: 'Where you are',
+      never4: 'How close you were',
+      never5: 'Your other songs',
+      honest:
+        'The honest part: someone standing right next to you may still guess it is you. That is the deal.',
+      yes: 'Sounds fair',
+      no: 'Not for me',
+      footer: 'NO ACCOUNT · NO LOCATION · NO CHAT',
+      left: 'Nothing was registered and nothing was sent. You can close Earshot.',
+      back: 'Back',
+    },
+    age: {
+      title: (age: number) => `Are you ${age} or older?`,
+      body: 'Earshot is for people old enough to decide what they share with strangers.',
+      yes: (age: number) => `Yes, I am ${age} or older`,
+      no: 'No',
+      tooYoung: (age: number) => `Earshot is for people ${age} and over. Nothing was registered.`,
+      failed: 'Could not reach Earshot. Check your connection and try again.',
+    },
+    bluetooth: {
+      title: 'Bluetooth swaps an anonymous code.',
+      body: 'Nearby phones swap a random code that changes every 15 minutes. Earshot never uses your location.',
+      stops: 'Sharing stops when you turn it off or when the timer ends.',
+      rename:
+        "A phone that connects can read your phone's Bluetooth name. If it contains your name, rename your phone in its settings.",
+      allow: 'Allow Nearby devices',
+      iosNext: 'Continue',
+      iosNote: 'iPhone asks for Bluetooth the first time you go on air.',
+      denied:
+        'Without this permission Earshot can neither share nor catch songs. You can allow it later in Settings.',
+      skip: 'Not now',
+    },
+    music: {
+      title: 'Which song is playing?',
+      androidBody:
+        'Earshot uses notification access for one thing: reading the title and artist of music playing in the apps you choose. It does not read or store your notifications.',
+      iosBody:
+        'Earshot reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
+      iosLimit: 'On iPhone, Earshot works with Apple Music.',
+      androidButton: 'Open notification access',
+      iosButton: 'Allow Apple Music access',
+      granted: 'Music access is on.',
+      apps: 'Choose music apps',
+      notifications: 'Tell me when someone echoes',
+      notificationsOn: 'Echo notifications are on.',
+      never: 'Earshot never reads your notifications and never uses your location.',
+      done: 'Done',
+      later: 'Later',
+    },
+  },
+  settings: {
+    title: 'Settings',
+    musicApps: 'Music apps',
+    musicAppsHelp:
+      'Earshot reads only the apps switched on here. The app name never leaves your phone.',
+    allowedApps: 'Music apps Earshot may read',
+    notInstalled: 'not installed',
+    autoOff: 'Go on air for, by default',
+    history: 'Keep catches for',
+    historyDays: (d: number) => `${d} days`,
+    receive: 'Receive echoes',
+    receiveHelp: 'When off, echoes are neither shown nor notified.',
+    clear: 'Clear history',
+    clearConfirm: 'Delete every catch and echo stored on this phone?',
+    clearYes: 'Clear',
+    delete: 'Delete my data',
+    deleteConfirm:
+      'This deletes everything Earshot holds about this phone, on the server and here, and starts over.',
+    deleteYes: 'Delete everything',
+    deleteFailed: 'Could not reach Earshot, so nothing was deleted. Try again when online.',
+    privacy: 'Privacy policy',
+    privacyMissing: 'The privacy policy is published before launch.',
+    licences: 'Licences',
+    diagnostics: 'Diagnostics',
+    cancel: 'Cancel',
+  },
+  licences: {
+    title: 'Licences',
+    items: [
+      ['Bricolage Grotesque', 'SIL Open Font License 1.1'],
+      ['DM Mono', 'SIL Open Font License 1.1'],
+      ['MusicBrainz data', 'CC0 1.0 (core data)'],
+      ['Cover Art Archive images', 'Rights belong to their owners; shown as album covers.'],
+      ['React Native, Expo and other libraries', 'MIT and other open-source licences'],
+    ] as const,
   },
   diagnostics: {
     title: 'Diagnostics',

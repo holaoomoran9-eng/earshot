@@ -26,6 +26,7 @@ export class MacRadio implements RadioPort {
     bluetooth: 'unknown',
     permission: 'granted',
     sharing: false,
+    paused: false,
     sharingUntil: null,
     advertisingEnabled: false,
     advertising: false,
@@ -112,6 +113,9 @@ export class MacRadio implements RadioPort {
       serverOffsetMs,
     };
   }
+  /** The Mac peer has no pause: sharing stays on until stopped. */
+  setPaused(_paused: boolean) {}
+
   setAdvertising(enabled: boolean) {
     this.send({ cmd: 'advertise', enabled });
     this.state = { ...this.state, advertisingEnabled: enabled };

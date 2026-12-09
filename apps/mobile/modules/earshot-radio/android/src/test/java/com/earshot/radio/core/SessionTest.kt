@@ -67,4 +67,15 @@ class SessionTest {
     val noLimit = s.copy(sharingUntilMs = null)
     assertEquals(noLimit, Session.parse(noLimit.serialize()))
   }
+
+  @Test fun pausedServesNoTokenButKeepsTheSession() {
+    val paused = session.copy(paused = true)
+    assertTrue(paused.isSharing(t0))
+    assertFalse(paused.isLive(t0))
+    assertNull(paused.currentToken(t0))
+    assertEquals(tokens[0], paused.copy(paused = false).currentToken(t0))
+    assertEquals(paused, Session.parse(paused.serialize()))
+    // The cut-off still applies while paused.
+    assertFalse(paused.isSharing(t0 + 3 * slot))
+  }
 }

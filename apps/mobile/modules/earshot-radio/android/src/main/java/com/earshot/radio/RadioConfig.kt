@@ -23,6 +23,9 @@ data class RadioConfig(
   val notificationTitle: String,
   val notificationStop: String,
   val channelName: String,
+  val notificationPause: String = "Pause",
+  val notificationResume: String = "Resume",
+  val notificationPaused: String = "Paused",
 ) {
   fun serialize(): String = listOf(
     "serviceUuid=$serviceUuid", "tokenCharUuid=$tokenCharUuid", "helloCharUuid=$helloCharUuid",
@@ -33,6 +36,9 @@ data class RadioConfig(
     "notificationTitle=${notificationTitle.replace("\n", " ")}",
     "notificationStop=${notificationStop.replace("\n", " ")}",
     "channelName=${channelName.replace("\n", " ")}",
+    "notificationPause=${notificationPause.replace("\n", " ")}",
+    "notificationResume=${notificationResume.replace("\n", " ")}",
+    "notificationPaused=${notificationPaused.replace("\n", " ")}",
   ).joinToString("\n")
 
   companion object {
@@ -46,6 +52,10 @@ data class RadioConfig(
         n("connectRetries").toInt(), n("slotMs").toLong(), n("sightingMaxAgeMs").toLong(),
         n("scanRestartMs").toLong(), n("tickIntervalMs").toLong(), s("notificationTitle"),
         s("notificationStop"), s("channelName"),
+        // Optional: a config saved by an older build lacks them.
+        m["notificationPause"] as? String ?: "Pause",
+        m["notificationResume"] as? String ?: "Resume",
+        m["notificationPaused"] as? String ?: "Paused",
       )
     }
 

@@ -1,55 +1,70 @@
-import { ANDROID_MUSIC_APPS } from '@earshot/protocol';
-import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { allowedApps, nowPlaying } from '../src/sharing';
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { Alert, Linking } from 'react-native';
+import { clearHistory, deleteMyData, settings } from '../src/sharing';
+import { platform } from '../src/state/actions';
+import { useApp } from '../src/state/appStore';
+import { refreshApp } from '../src/state/refresh';
+import { Screen } from '../src/ui/kit';
+import { SettingsView } from '../src/ui/screens/SettingsView';
 import { strings } from '../src/ui/strings';
 
-const s = strings.settings;
+const st = strings.settings;
+const privacyUrl =
+  (Constants.expoConfig?.extra as { privacyPolicyUrl?: string } | undefined)?.privacyPolicyUrl ??
+  null;
 
-/** M3: the Android allowlist setting (SPEC §3 item 7). M4 adds the other settings. */
 export default function Settings() {
-  const [allowed, setAllowed] = useState<string[]>([]);
-  const [installed, setInstalled] = useState<string[]>([]);
-
-  useEffect(() => {
-    void allowedApps.get().then(setAllowed);
-    setInstalled(nowPlaying.getInstalledApps(ANDROID_MUSIC_APPS.map((a) => a.package)));
-  }, []);
-
+  const router = useRouter();
+  const value = useApp((s) => s.settings);
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: s.title }} />
-      <Text style={styles.section} accessibilityRole="header">
-        {s.allowedApps}
-      </Text>
-      <Text style={styles.note}>{s.allowedAppsHelp}</Text>
-      {ANDROID_MUSIC_APPS.map((app) => (
-        <View key={app.package} style={styles.row}>
-          <Text style={styles.label}>
-            {app.label}
-            {installed.includes(app.package) ? '' : ` (${s.notInstalled})`}
-          </Text>
-          <Switch
-            accessibilityLabel={app.label}
-            value={allowed.includes(app.package)}
-            onValueChange={(on) => void allowedApps.toggle(app.package, on).then(setAllowed)}
-          />
-        </View>
-      ))}
-    </ScrollView>
+    <Screen>
+      <SettingsView
+        platform={platform}
+        value={value}
+        privacyUrl={privacyUrl}
+        onClose={() => router.back()}
+        onChange={async (patch) => {
+          await settings.update(patch);
+          await refreshApp();
+        }}
+        onMusicApps={() => router.push('/allowed-apps')}
+        onLicences={() => router.push('/licences')}
+        onPrivacy={() => privacyUrl && void Linking.openURL(privacyUrl)}
+        onDiagnostics={__DEV__ ? () => router.push('/diagnostics') : undefined}
+        onClearHistory={() =>
+          Alert.alert(st.clear, st.clearConfirm, [
+            { text: st.cancel, style: 'cancel' },
+            {
+              text: st.clearYes,
+              style: 'destructive',
+              onPress: async () => {
+                await clearHistory();
+                await refreshApp();
+              },
+            },
+          ])
+        }
+        onDeleteData={() =>
+          Alert.alert(st.delete, st.deleteConfirm, [
+            { text: st.cancel, style: 'cancel' },
+            {
+              text: st.deleteYes,
+              style: 'destructive',
+              onPress: async () => {
+                try {
+                  await deleteMyData();
+                } catch {
+                  Alert.alert(st.delete, st.deleteFailed);
+                  return;
+                }
+                await refreshApp();
+                router.replace('/onboarding');
+              },
+            },
+          ])
+        }
+      />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { padding: 16, gap: 12 },
-  section: { fontWeight: '700', fontSize: 17 },
-  note: { opacity: 0.7 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 48,
-  },
-  label: { flexShrink: 1 },
-});

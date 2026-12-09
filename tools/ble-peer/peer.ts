@@ -53,6 +53,9 @@ const sharing = new Sharing({
     channelName: 'Sharing status',
     notificationWaiting: 'Waiting for music',
     notificationSharing: (t) => `Sharing: ${t}`,
+    notificationPause: 'Pause',
+    notificationResume: 'Resume',
+    notificationPaused: 'Paused',
   },
   onResolved: (c) => say(`CAUGHT "${c.track.title}" by ${c.track.artist}`),
 });

@@ -83,3 +83,37 @@ Steps in `docs/TEST_PHONE_MATRIX.md` part 2 (rows 13–22). Record the table in
 - [ ] After the app side of M5: play 20 popular tracks on the test phones against a backend with
       `CATALOG_MODE=musicbrainz`; each is matched and shows cover art. Record misses in
       `docs/progress/M5.md`.
+
+## M4 checks
+
+Build fresh development builds (`EARSHOT_API_URL=http://<mac>:8080 pnpm run android -- --device`,
+same with `ios`). Uninstall the old build first so onboarding runs.
+
+- [ ] **Onboarding, both platforms:** Welcome → age → Bluetooth → music access (Android: the
+      disclosure, then the notification-access page; iPhone: the Apple Music prompt) →
+      notifications → Done. Expected: you land on Radio silence; nothing asked for location.
+- [ ] **Go on air** (3 h) on an iPhone and an Android phone 5 m apart, music playing on both.
+      Expected: each phone's dial gets a marker and the hero shows the other's track.
+- [ ] **Reaction:** on one phone tap an echo (e.g. Fire). Expected: the button stays filled; within
+      5 minutes the other phone's Echoes tab lists "Someone nearby sent Fire" and a notification
+      appears (at most one per 10 minutes).
+- [ ] **Open in:** on each platform, open a catch with "Open in my music app" and try Spotify,
+      YouTube Music, Apple Music, Deezer and Copy. Expected: each opens that app's search for
+      "artist title" (or its web page when the app is not installed). Record any that fail.
+- [ ] **Pause:** Android: Pause from the notification, then Resume. Both: the dial's PAUSE, then
+      the PAUSED pill. Expected: Diagnostics shows `Scanning` and `Advertising` false while paused.
+- [ ] **Largest font size:** set the system font to the largest size and check that the dial,
+      silence and Echoes screens scroll and nothing is cut off.
+- [ ] **Delete my data** from Settings. Expected: back to Welcome; a new registration on restart.
+
+## Design questions (M4)
+
+- [ ] **Light theme:** SPEC §9 asks for light and dark themes; the design has only the dark palette.
+      Keep dark only, or provide light tokens?
+- [ ] Screens built plainly from the tokens because no design exists yet: catch sheet (Open in,
+      Copy, hide, block, report), onboarding steps 2–4, Settings, allowed apps, licences, the
+      home-screen notices, and the in-app PAUSE control. Provide designs or accept them.
+- [ ] With the Tape tab dropped, catches older than today are kept (history length) but not shown
+      anywhere. Accept, or add a plain history list?
+- [ ] Set `privacyPolicyUrl` in `app.config.ts` `extra` once the policy is published (M6); the
+      Settings row is disabled until then.

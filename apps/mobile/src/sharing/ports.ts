@@ -29,6 +29,7 @@ export interface RadioPort {
   stopSharing(): void;
   setTokens(tokens: NativeToken[], serverOffsetMs: number): void;
   setAdvertising(enabled: boolean, notificationText: string): void;
+  setPaused(paused: boolean): void;
   drainSightings(max: number): NativeSighting[];
 }
 

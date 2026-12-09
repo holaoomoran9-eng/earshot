@@ -15,6 +15,8 @@ data class Session(
   val tokens: List<TokenEntry> = emptyList(),
   /** A play is published (or within its pause grace): advertise and answer reads. */
   val advertising: Boolean = false,
+  /** Paused by the user: the session and its timer go on, but nothing is sent or received. */
+  val paused: Boolean = false,
 ) {
   fun serverNow(deviceNowMs: Long): Long = deviceNowMs + serverOffsetMs
 
@@ -22,9 +24,12 @@ data class Session(
   fun isSharing(deviceNowMs: Long): Boolean =
     active && (sharingUntilMs == null || serverNow(deviceNowMs) < sharingUntilMs)
 
-  /** The token for the current slot, only while sharing with a published play. */
+  /** Sharing and not paused: the radio advertises, scans and answers. */
+  fun isLive(deviceNowMs: Long): Boolean = isSharing(deviceNowMs) && !paused
+
+  /** The token for the current slot, only while live with a published play. */
   fun currentToken(deviceNowMs: Long): TokenEntry? {
-    if (!isSharing(deviceNowMs) || !advertising) return null
+    if (!isLive(deviceNowMs) || !advertising) return null
     val t = serverNow(deviceNowMs)
     return tokens.firstOrNull { t >= it.validFromMs && t < it.validToMs }
   }
@@ -55,6 +60,7 @@ data class Session(
     appendLine("until=${sharingUntilMs ?: "-"}")
     appendLine("offset=$serverOffsetMs")
     appendLine("advertising=$advertising")
+    appendLine("paused=$paused")
     for (e in tokens) appendLine("${e.token},${e.validFromMs},${e.validToMs}")
   }
 
@@ -73,6 +79,7 @@ data class Session(
             "until" -> s.copy(sharingUntilMs = v.toLongOrNull())
             "offset" -> s.copy(serverOffsetMs = v.toLongOrNull() ?: 0)
             "advertising" -> s.copy(advertising = v == "true")
+            "paused" -> s.copy(paused = v == "true")
             else -> s
           }
         } else {

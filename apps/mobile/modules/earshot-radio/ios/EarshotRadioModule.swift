@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import UserNotifications
 
 public class EarshotRadioModule: Module {
   public func definition() -> ModuleDefinition {
@@ -36,11 +37,28 @@ public class EarshotRadioModule: Module {
       RadioEngine.shared.setTokens(entries, offsetMs: Int64(serverOffsetMs))
     }
 
+    Function("setPaused") { (paused: Bool) in RadioEngine.shared.setPaused(paused) }
+
     Function("setAdvertising") { (enabled: Bool, _: String) in RadioEngine.shared.setAdvertising(enabled) }
 
     Function("drainSightings") { (max: Int) in RadioEngine.shared.drain(max: max) }
 
     Function("injectSighting") { (token: String, rssi: Int) in RadioEngine.shared.inject(token: token, rssi: rssi) }
+
+    /// A local notification for reactions (SPEC §9). Shown when the app next runs; no push.
+    Function("notify") { (_: String, title: String, body: String) in
+      let content = UNMutableNotificationContent()
+      content.title = title
+      content.body = body
+      UNUserNotificationCenter.current().add(
+        UNNotificationRequest(identifier: "earshot.reactions", content: content, trigger: nil))
+    }
+
+    AsyncFunction("requestNotifications") { (promise: Promise) in
+      UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
+        promise.resolve(ok ? "granted" : "denied")
+      }
+    }
 
     Function("wipe") { RadioEngine.shared.wipe() }
 

@@ -114,6 +114,7 @@ final class RadioEngine: NSObject {
       self.gate = ConnectGate(maxPerMinute: config.maxConnectsPerMinute, slotMs: Int64(config.slotMs), retries: config.connectRetries)
       if let data = try? JSONEncoder().encode(config) { self.write("config", String(decoding: data, as: UTF8.self)) }
       self.session.active = true
+      self.session.paused = false
       self.session.sharingUntilMs = sharingUntil.map { Int64($0) }
       self.saveSession()
       self.createManagers()
@@ -125,6 +126,7 @@ final class RadioEngine: NSObject {
     queue.async {
       self.session.active = false
       self.session.advertising = false
+      self.session.paused = false
       self.saveSession()
       self.refresh()
     }
@@ -135,6 +137,14 @@ final class RadioEngine: NSObject {
       self.session.tokens = tokens
       self.session.serverOffsetMs = offsetMs
       self.session = self.session.withoutExpired(self.nowMs())
+      self.saveSession()
+      self.refresh()
+    }
+  }
+
+  func setPaused(_ paused: Bool) {
+    queue.async {
+      self.session.paused = paused
       self.saveSession()
       self.refresh()
     }
@@ -194,6 +204,7 @@ final class RadioEngine: NSObject {
         "bluetooth": bt,
         "permission": auth,
         "sharing": session.isSharing(now),
+        "paused": session.paused,
         "sharingUntil": session.sharingUntilMs.map { Double($0) } as Any,
         "advertisingEnabled": session.advertising,
         "advertising": isAdvertising,
@@ -252,7 +263,8 @@ final class RadioEngine: NSObject {
 
   /// Applies the session: advertise, scan, or stop, according to sharing and sharingUntil.
   private func refresh() {
-    let sharing = session.isSharing(nowMs())
+    // Paused: nothing is advertised, scanned or answered (SPEC §3 item 8).
+    let sharing = session.isLive(nowMs())
     if let pm = peripheralManager, pm.state == .poweredOn {
       if sharing && !serviceAdded, let c = config {
         let service = CBMutableService(type: c.service, primary: true)
@@ -316,7 +328,7 @@ extension RadioEngine: CBCentralManagerDelegate, CBPeripheralDelegate {
     _ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
     advertisementData: [String: Any], rssi RSSI: NSNumber
   ) {
-    guard let c = config, session.isSharing(nowMs()), RSSI.intValue >= c.minRssi, RSSI.intValue < 0 else { return }
+    guard let c = config, session.isLive(nowMs()), RSSI.intValue >= c.minRssi, RSSI.intValue < 0 else { return }
     count("scanResults")
     wake("discover")
     let serviceData = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data]
@@ -429,7 +441,7 @@ extension RadioEngine: CBPeripheralManagerDelegate {
     let slot = nowMs() / Int64(c.slotMs)
     var accepted = false
     if requests.count == 1, first.characteristic.uuid == c.helloChar, first.offset == 0,
-      session.isSharing(nowMs()), hellos[first.central.identifier] != slot,
+      session.isLive(nowMs()), hellos[first.central.identifier] != slot,
       let token = payloadCodec()?.decode(first.value)
     {
       // One hello per connecting phone per slot (iOS reports no per-connection disconnects).

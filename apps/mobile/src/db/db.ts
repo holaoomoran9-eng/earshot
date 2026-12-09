@@ -19,6 +19,15 @@ export function openDb(): Promise<SQLite.SQLiteDatabase> {
         hidden INTEGER NOT NULL DEFAULT 0
       );
       CREATE INDEX IF NOT EXISTS encounters_seen_at ON encounters (seen_at);
+      CREATE TABLE IF NOT EXISTS inbox (
+        id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL,
+        title TEXT NOT NULL,
+        artist TEXT NOT NULL,
+        at INTEGER NOT NULL,
+        read INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS inbox_at ON inbox (at);
     `);
     return d;
   })();

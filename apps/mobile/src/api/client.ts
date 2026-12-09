@@ -10,6 +10,7 @@ import {
 } from '@earshot/protocol';
 import type { z } from 'zod';
 import type { ApiPort, CallOptions } from '../sharing/ports';
+import type { ReactionKind, ReportReason } from '@earshot/protocol';
 
 export class ApiError extends Error {
   constructor(
@@ -110,5 +111,26 @@ export class ApiClient implements ApiPort {
   inbox(cursor: string | null, o?: CallOptions) {
     const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
     return this.request('GET', `/v1/inbox${q}`, { schema: InboxResponse, timeoutMs: o?.timeoutMs });
+  }
+
+  react(encounterRef: string, kind: ReactionKind, o?: CallOptions) {
+    return this.request('POST', '/v1/reactions', {
+      body: { encounterRef, kind },
+      timeoutMs: o?.timeoutMs,
+    }) as Promise<void>;
+  }
+
+  block(encounterRef: string, o?: CallOptions) {
+    return this.request('POST', '/v1/blocks', {
+      body: { encounterRef },
+      timeoutMs: o?.timeoutMs,
+    }) as Promise<void>;
+  }
+
+  report(encounterRef: string, reason: ReportReason, o?: CallOptions) {
+    return this.request('POST', '/v1/reports', {
+      body: { encounterRef, reason },
+      timeoutMs: o?.timeoutMs,
+    }) as Promise<void>;
   }
 }

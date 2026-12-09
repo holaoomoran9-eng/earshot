@@ -2,7 +2,11 @@ import type { KeyValueStore } from '../sharing/ports';
 import { openDb } from './db';
 
 /** The `settings` table of SPEC §8 as a JSON key-value store. */
-export const sqliteStore: KeyValueStore = {
+export const sqliteStore: KeyValueStore & { clear(): Promise<void> } = {
+  /** Delete my data: every setting, the inbox cursor and the sharing state. */
+  async clear() {
+    await (await openDb()).runAsync('DELETE FROM settings');
+  },
   async get<T>(key: string) {
     const row = await (
       await openDb()

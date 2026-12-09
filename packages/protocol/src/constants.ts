@@ -83,6 +83,8 @@ export const PLATFORMS = ['android', 'ios'] as const;
 /** Auto-off choices in hours; null = until turned off. */
 export const SHARING_DURATIONS_HOURS = [1, 3, 8, null] as const;
 export const DEFAULT_SHARING_HOURS = 3;
+/** Self-declared minimum age in onboarding (SPEC §16 default). */
+export const MINIMUM_AGE = 16;
 export const REACTION_NOTIFICATION_MIN_INTERVAL_MS = 10 * 60_000;
 
 // --- Retention (SPEC §8) ---

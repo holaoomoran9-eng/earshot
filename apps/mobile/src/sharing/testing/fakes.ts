@@ -37,6 +37,7 @@ export class FakeClock implements Clock {
 export class FakeRadio implements RadioPort {
   calls: string[] = [];
   sharing = false;
+  paused = false;
   sharingUntil: number | null = null;
   advertising = false;
   tokens: NativeToken[] = [];
@@ -50,10 +51,11 @@ export class FakeRadio implements RadioPort {
       bluetooth: 'on',
       permission: 'granted',
       sharing: this.sharing && (this.sharingUntil === null || now < this.sharingUntil),
+      paused: this.paused,
       sharingUntil: this.sharingUntil,
       advertisingEnabled: this.advertising,
       advertising: this.advertising,
-      scanning: this.sharing,
+      scanning: this.sharing && !this.paused,
       canAdvertise: true,
       currentToken: null,
       slotsCovered: this.tokens.filter((t) => t.validTo > now).length,
@@ -71,12 +73,17 @@ export class FakeRadio implements RadioPort {
   stopSharing() {
     this.calls.push('stopSharing');
     this.sharing = false;
+    this.paused = false;
     this.advertising = false;
   }
   setTokens(tokens: NativeToken[], offset: number) {
     this.calls.push('setTokens');
     this.tokens = tokens;
     this.offset = offset;
+  }
+  setPaused(paused: boolean) {
+    this.calls.push(`setPaused:${paused}`);
+    this.paused = paused;
   }
   setAdvertising(enabled: boolean) {
     this.calls.push(`setAdvertising:${enabled}`);
@@ -163,6 +170,9 @@ export const strings: SharingStrings = {
   notificationTitle: 'Earshot',
   notificationStop: 'Stop',
   channelName: 'Sharing status',
+  notificationPause: 'Pause',
+  notificationResume: 'Resume',
+  notificationPaused: 'Paused',
   notificationWaiting: 'Waiting for music',
   notificationSharing: (t) => `Sharing: ${t}`,
 };

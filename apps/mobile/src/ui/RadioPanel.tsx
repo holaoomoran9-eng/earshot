@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ensureRegistered, forgetSecret, getSecret } from '../api/device';
 import { encounters } from '../db/encounters';
-import { radio, recentEncounters, runTick, sharing } from '../sharing';
+import { encounters as encounterStore, radio, runTick, sharing } from '../sharing';
 import { phase } from '../sharing/nowPlaying';
 import type { NativeRadioState } from '../sharing/ports';
 import { requestBluetoothPermissions } from '../sharing/permissions';
@@ -31,7 +31,7 @@ export function RadioPanel() {
     setState(radio.getState());
     setSession({ ...(await sharing.state()) });
     setRegistered(!!(await getSecret()));
-    setCatches(await recentEncounters());
+    setCatches(await encounterStore.list(30));
   }, []);
 
   useEffect(() => {

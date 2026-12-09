@@ -48,6 +48,11 @@ class RadioService : Service() {
       shutdown()
       return START_NOT_STICKY
     }
+    // Pause and Resume from the ongoing notification or the app (SPEC §3 item 8).
+    when (intent?.action) {
+      ACTION_PAUSE -> RadioEngine.updateSession { it.copy(paused = true) }
+      ACTION_RESUME -> RadioEngine.updateSession { it.copy(paused = false) }
+    }
     val config = RadioEngine.config
     if (config == null || !RadioEngine.session.isSharing(System.currentTimeMillis()) || !hasPermissions()) {
       shutdown()
@@ -58,8 +63,13 @@ class RadioService : Service() {
       buildNotification(config, intent?.getStringExtra(EXTRA_TEXT) ?: lastText),
       ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
     )
-    if (intent?.action == ACTION_REFRESH) {
-      radio?.refreshAdvertising()
+    if (RadioEngine.session.paused) {
+      // Paused: nothing is advertised, scanned or answered; the session timer goes on.
+      radio?.stop()
+      radio = null
+      RadioEngine.notifyState()
+    } else if (intent?.action == ACTION_REFRESH) {
+      radio?.refreshAdvertising() ?: startRadio(config)
     } else {
       startRadio(config)
     }
@@ -114,8 +124,8 @@ class RadioService : Service() {
           RadioEngine.notifyState()
         }
         BluetoothAdapter.STATE_ON -> {
-          // Resume without user action (SPEC §5).
-          RadioEngine.config?.let { startRadio(it) }
+          // Resume without user action (SPEC §5), unless the user paused.
+          if (!RadioEngine.session.paused) RadioEngine.config?.let { startRadio(it) }
         }
       }
     }
@@ -140,15 +150,23 @@ class RadioService : Service() {
       PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
     }
     lastText = text
+    val paused = RadioEngine.session.paused
+    val toggle = PendingIntent.getService(
+      this,
+      2,
+      Intent(this, RadioService::class.java).setAction(if (paused) ACTION_RESUME else ACTION_PAUSE),
+      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setContentTitle(config.notificationTitle)
-      .setContentText(text)
+      .setContentText(if (paused) config.notificationPaused else text)
       .setSmallIcon(applicationInfo.icon)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .setContentIntent(open)
+      .addAction(0, if (paused) config.notificationResume else config.notificationPause, toggle)
       .addAction(0, config.notificationStop, stop)
       .build()
   }
@@ -173,6 +191,8 @@ class RadioService : Service() {
   companion object {
     const val ACTION_STOP = "com.earshot.radio.STOP"
     const val ACTION_REFRESH = "com.earshot.radio.REFRESH"
+    const val ACTION_PAUSE = "com.earshot.radio.PAUSE"
+    const val ACTION_RESUME = "com.earshot.radio.RESUME"
     const val EXTRA_TEXT = "text"
     private const val CHANNEL_ID = "earshot-sharing-status"
     private const val NOTIFICATION_ID = 4411
@@ -188,6 +208,11 @@ class RadioService : Service() {
     fun refresh(context: Context, text: String? = null) {
       val i = Intent(context, RadioService::class.java).setAction(ACTION_REFRESH)
       text?.let { i.putExtra(EXTRA_TEXT, it) }
+      ContextCompat.startForegroundService(context, i)
+    }
+
+    fun setPaused(context: Context, paused: Boolean) {
+      val i = Intent(context, RadioService::class.java).setAction(if (paused) ACTION_PAUSE else ACTION_RESUME)
       ContextCompat.startForegroundService(context, i)
     }
 

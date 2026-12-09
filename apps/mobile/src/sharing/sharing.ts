@@ -45,6 +45,9 @@ export interface SharingStrings {
   notificationTitle: string;
   notificationStop: string;
   channelName: string;
+  notificationPause: string;
+  notificationResume: string;
+  notificationPaused: string;
   notificationWaiting: string;
   notificationSharing: (title: string) => string;
 }
@@ -136,6 +139,9 @@ export function radioConfig(strings: SharingStrings): NativeRadioConfig {
     notificationTitle: strings.notificationTitle,
     notificationStop: strings.notificationStop,
     channelName: strings.channelName,
+    notificationPause: strings.notificationPause,
+    notificationResume: strings.notificationResume,
+    notificationPaused: strings.notificationPaused,
   };
 }
 
@@ -250,6 +256,20 @@ export class Sharing {
         .catch(() => undefined);
   }
 
+  /**
+   * Pause (SPEC §3 item 8): the radio stops sending and receiving, the session and its auto-off
+   * timer go on. Android can also pause from the ongoing notification.
+   */
+  async pause(): Promise<void> {
+    await this.running?.catch(() => undefined);
+    this.d.radio.setPaused(true);
+  }
+
+  async resume(): Promise<void> {
+    this.d.radio.setPaused(false);
+    await this.tick();
+  }
+
   /** Forget the whole session locally (Delete my data, Diagnostics reset). No network calls. */
   async reset(): Promise<void> {
     await this.running?.catch(() => undefined);
@@ -290,6 +310,12 @@ export class Sharing {
       steps.push('cutoff');
       await this.save(s);
       await this.stopNow(expired ? 'expired' : noAccess ? 'music_access' : 'native');
+      return { ran: true, steps, nextDueAt: null };
+    }
+
+    // Paused: off means off for the radio and the backend until resumed (SPEC §10 rule 1).
+    if (radioState.paused) {
+      await this.save(s);
       return { ran: true, steps, nextDueAt: null };
     }
 

@@ -23,11 +23,14 @@ public struct Session: Equatable {
   public var tokens: [TokenEntry] = []
   /// A play is published (or within its pause grace): advertise and answer reads.
   public var advertising = false
+  /// Paused by the user: the session and its timer go on, but nothing is sent or received.
+  public var paused = false
 
   public init(
     active: Bool = false, sharingUntilMs: Int64? = nil, serverOffsetMs: Int64 = 0,
-    tokens: [TokenEntry] = [], advertising: Bool = false
+    tokens: [TokenEntry] = [], advertising: Bool = false, paused: Bool = false
   ) {
+    self.paused = paused
     self.active = active
     self.sharingUntilMs = sharingUntilMs
     self.serverOffsetMs = serverOffsetMs
@@ -43,9 +46,12 @@ public struct Session: Equatable {
     return serverNow(deviceNowMs) < until
   }
 
-  /// The token for the current slot, only while sharing with a published play.
+  /// Sharing and not paused: the radio advertises, scans and answers.
+  public func isLive(_ deviceNowMs: Int64) -> Bool { isSharing(deviceNowMs) && !paused }
+
+  /// The token for the current slot, only while live with a published play.
   public func currentToken(_ deviceNowMs: Int64) -> TokenEntry? {
-    guard isSharing(deviceNowMs), advertising else { return nil }
+    guard isLive(deviceNowMs), advertising else { return nil }
     let t = serverNow(deviceNowMs)
     return tokens.first { t >= $0.validFromMs && t < $0.validToMs }
   }
@@ -67,7 +73,7 @@ public struct Session: Equatable {
   public func serialize() -> String {
     var lines = [
       "v1", "active=\(active)", "until=\(sharingUntilMs.map(String.init) ?? "-")",
-      "offset=\(serverOffsetMs)", "advertising=\(advertising)",
+      "offset=\(serverOffsetMs)", "advertising=\(advertising)", "paused=\(paused)",
     ]
     lines += tokens.map { "\($0.token),\($0.validFromMs),\($0.validToMs)" }
     return lines.joined(separator: "\n") + "\n"
@@ -87,6 +93,7 @@ public struct Session: Equatable {
         case "until": s.sharingUntilMs = Int64(v)
         case "offset": s.serverOffsetMs = Int64(v) ?? 0
         case "advertising": s.advertising = v == "true"
+        case "paused": s.paused = v == "true"
         default: break
         }
       } else {

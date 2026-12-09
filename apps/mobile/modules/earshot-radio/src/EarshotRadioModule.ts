@@ -18,6 +18,10 @@ export interface NativeRadioConfig {
   notificationTitle: string;
   notificationStop: string;
   channelName: string;
+  /** Android ongoing notification while paused, and its Pause / Resume actions. */
+  notificationPause: string;
+  notificationResume: string;
+  notificationPaused: string;
 }
 
 export interface NativeToken {
@@ -38,6 +42,8 @@ export interface NativeRadioState {
   bluetooth: 'on' | 'off' | 'unauthorized' | 'unsupported' | 'unknown' | 'idle';
   permission: 'granted' | 'denied' | 'undetermined';
   sharing: boolean;
+  /** Paused by the user: nothing is sent or received; the session timer goes on. */
+  paused: boolean;
   sharingUntil: number | null;
   advertisingEnabled: boolean;
   advertising: boolean;
@@ -69,6 +75,10 @@ declare class EarshotRadioNativeModule extends NativeModule<Events> {
   stopSharing(): void;
   setTokens(tokens: NativeToken[], serverOffsetMs: number): void;
   setAdvertising(enabled: boolean, notificationText: string): void;
+  setPaused(paused: boolean): void;
+  /** A local notification (reactions). Android posts it on its own channel. No push. */
+  notify(channelName: string, title: string, body: string): void;
+  requestNotifications(): Promise<'granted' | 'denied'>;
   drainSightings(max: number): NativeSighting[];
   injectSighting(token: string, rssi: number): void;
   wipe(): void;

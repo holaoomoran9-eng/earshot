@@ -15,6 +15,9 @@ export interface EncounterStore {
   add(e: { encounterRef: string; track: Track; seenAt: number }): Promise<void>;
   /** Visible encounters, newest first. */
   list(limit?: number): Promise<Encounter[]>;
+  get(encounterRef: string): Promise<Encounter | null>;
+  setReaction(encounterRef: string, kind: ReactionKind): Promise<void>;
+  hide(encounterRef: string): Promise<void>;
   /** Deletes encounters seen before `before` (ms). Returns how many. */
   deleteBefore(before: number): Promise<number>;
   clear(): Promise<void>;
@@ -67,6 +70,22 @@ export const encounters: EncounterStore = {
       limit,
     );
     return rows.map(fromRow);
+  },
+  async get(ref) {
+    const row = await (
+      await openDb()
+    ).getFirstAsync<Row>('SELECT * FROM encounters WHERE encounter_ref = ?', ref);
+    return row ? fromRow(row) : null;
+  },
+  async setReaction(ref, kind) {
+    await (
+      await openDb()
+    ).runAsync('UPDATE encounters SET reaction_sent = ? WHERE encounter_ref = ?', kind, ref);
+  },
+  async hide(ref) {
+    await (
+      await openDb()
+    ).runAsync('UPDATE encounters SET hidden = 1 WHERE encounter_ref = ?', ref);
   },
   async deleteBefore(before) {
     const res = await (await openDb()).runAsync('DELETE FROM encounters WHERE seen_at < ?', before);

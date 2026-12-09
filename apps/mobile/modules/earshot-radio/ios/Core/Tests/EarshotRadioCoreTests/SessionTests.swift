@@ -47,4 +47,15 @@ final class SessionTests: XCTestCase {
     XCTAssertEqual(Session.parse(s.serialize()), s)
     XCTAssertEqual(Session.parse("garbage"), Session())
   }
+
+  func testPausedServesNoTokenButKeepsTheSession() {
+    var paused = session
+    paused.paused = true
+    XCTAssertTrue(paused.isSharing(t0))
+    XCTAssertFalse(paused.isLive(t0))
+    XCTAssertNil(paused.currentToken(t0))
+    XCTAssertEqual(Session.parse(paused.serialize()), paused)
+    // The cut-off still applies while paused.
+    XCTAssertFalse(paused.isSharing(t0 + 3 * slot))
+  }
 }

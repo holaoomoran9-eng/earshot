@@ -38,12 +38,12 @@ class EarshotRadioModule : Module() {
     /** Starts a sharing session. sharingUntil is server time in ms, or null for no limit. */
     Function("startSharing") { config: Map<String, Any?>, sharingUntil: Double?, notificationText: String ->
       RadioEngine.setConfig(RadioConfig.fromMap(config))
-      RadioEngine.updateSession { it.copy(active = true, sharingUntilMs = sharingUntil?.toLong()) }
+      RadioEngine.updateSession { it.copy(active = true, paused = false, sharingUntilMs = sharingUntil?.toLong()) }
       RadioService.start(context, notificationText)
     }
 
     Function("stopSharing") {
-      RadioEngine.updateSession { it.copy(active = false, advertising = false) }
+      RadioEngine.updateSession { it.copy(active = false, advertising = false, paused = false) }
       RadioService.stop(context)
       RadioEngine.notifyState()
     }
@@ -54,6 +54,43 @@ class EarshotRadioModule : Module() {
       }
       RadioEngine.setTokens(entries, serverOffsetMs.toLong())
       if (RadioEngine.session.active) RadioService.refresh(context)
+    }
+
+    /** A local notification for reactions (SPEC §9). Local only: Earshot has no push. */
+    Function("notify") { channelName: String, title: String, body: String ->
+      val nm = context.getSystemService(android.app.NotificationManager::class.java)
+      if (nm.getNotificationChannel(REACTIONS_CHANNEL) == null) {
+        nm.createNotificationChannel(
+          android.app.NotificationChannel(REACTIONS_CHANNEL, channelName, android.app.NotificationManager.IMPORTANCE_DEFAULT),
+        )
+      }
+      if (!nm.areNotificationsEnabled()) return@Function
+      val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+        android.app.PendingIntent.getActivity(context, 0, it, android.app.PendingIntent.FLAG_IMMUTABLE)
+      }
+      nm.notify(
+        REACTIONS_NOTIFICATION_ID,
+        androidx.core.app.NotificationCompat.Builder(context, REACTIONS_CHANNEL)
+          .setContentTitle(title)
+          .setContentText(body)
+          .setSmallIcon(context.applicationInfo.icon)
+          .setAutoCancel(true)
+          .setContentIntent(open)
+          .build(),
+      )
+    }
+
+    /** Android asks POST_NOTIFICATIONS with the Nearby devices permission; this reports it. */
+    AsyncFunction("requestNotifications") {
+      val nm = context.getSystemService(android.app.NotificationManager::class.java)
+      if (nm.areNotificationsEnabled()) "granted" else "denied"
+    }
+
+    /** Pause keeps the session and its timer, but nothing is sent or received. */
+    Function("setPaused") { paused: Boolean ->
+      RadioEngine.updateSession { it.copy(paused = paused) }
+      if (RadioEngine.session.active) RadioService.setPaused(context, paused)
+      RadioEngine.notifyState()
     }
 
     Function("setAdvertising") { enabled: Boolean, notificationText: String ->
@@ -81,6 +118,11 @@ class EarshotRadioModule : Module() {
     }
   }
 
+  companion object {
+    private const val REACTIONS_CHANNEL = "earshot-reactions"
+    private const val REACTIONS_NOTIFICATION_ID = 4412
+  }
+
   private fun state(): Map<String, Any?> {
     val ctx = appContext.reactContext
     val adapter = ctx?.getSystemService(BluetoothManager::class.java)?.adapter
@@ -97,6 +139,7 @@ class EarshotRadioModule : Module() {
       },
       "permission" to if (granted) "granted" else "denied",
       "sharing" to s.isSharing(now),
+      "paused" to s.paused,
       "sharingUntil" to s.sharingUntilMs?.toDouble(),
       "advertisingEnabled" to s.advertising,
       "advertising" to RadioEngine.advertising,

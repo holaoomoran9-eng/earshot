@@ -319,7 +319,7 @@ class BleRadio(private val context: Context, private val config: RadioConfig) {
       val server = gattServer ?: return
       val token =
         if (characteristic.uuid == config.helloCharUuid && !preparedWrite && offset == 0 &&
-          RadioEngine.session.isSharing(System.currentTimeMillis()) &&
+          RadioEngine.session.isLive(System.currentTimeMillis()) &&
           helloWritten.add(device.address)
         ) RadioEngine.payload()?.decode(value) else null
       if (token != null) {

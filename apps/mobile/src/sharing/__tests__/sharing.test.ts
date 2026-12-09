@@ -286,3 +286,25 @@ describe('reset()', () => {
     expect((await sharing.state()).testTrack).toBeNull();
   });
 });
+
+describe('pause (SPEC §3 item 8)', () => {
+  it('while paused, nothing calls the backend; the timer still ends the session; resume carries on', async () => {
+    const { sharing, radio, api, clock, player } = setup();
+    player.play('Song', 'Band', { positionMs: 20_000 });
+    await sharing.start(1);
+    await sharing.pause();
+    expect(radio.getState().scanning).toBe(false);
+    api.calls = [];
+    radio.queue.push(sighting(tok(1), clock.now()));
+    clock.advance(10 * MIN);
+    await sharing.tick();
+    expect(api.calls).toEqual([]);
+    await sharing.resume();
+    expect(radio.paused).toBe(false);
+    expect(api.names()).toContain('resolve');
+    await sharing.pause();
+    clock.advance(60 * MIN);
+    await sharing.tick();
+    expect((await sharing.state()).active).toBe(false);
+  });
+});
