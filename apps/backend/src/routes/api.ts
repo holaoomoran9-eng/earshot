@@ -9,11 +9,14 @@ import {
   RegisterRequest,
   ReportRequest,
   ResolveRequest,
+  attestationRequestData,
 } from '@earshot/protocol';
 import { authenticate, enforceRateLimit } from '../auth.ts';
-import { devices } from '../db/schema.ts';
+import { dedupeKeys, devices } from '../db/schema.ts';
 import { ApiError } from '../errors.ts';
-import { hashSecret, newDeviceSecret } from '../services/crypto.ts';
+import { attestationUseKey } from '../services/attestation.ts';
+import { dedupeKey, hashSecret, newDeviceSecret } from '../services/crypto.ts';
+import { addMs } from '../services/time.ts';
 import { endPlay, putPlay } from '../services/plays.ts';
 import { resolveOne } from '../services/resolve.ts';
 import { block, inbox, react, report, verifyRef } from '../services/social.ts';
@@ -29,8 +32,11 @@ function parse<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   return r.data;
 }
 
+/** How long a used attestation is remembered; beyond this a Play Integrity token is long stale. */
+const ATTESTATION_USE_TTL_MS = 30 * 86_400_000;
+
 export const apiRoutes: FastifyPluginAsync = async (app) => {
-  const { db, clock, limiter, keys, catalog } = app.ctx;
+  const { db, clock, limiter, keys, catalog, attestation } = app.ctx;
   const auth = (req: FastifyRequest) => authenticate(db, clock, req);
   const now = () => clock.now();
 
@@ -38,14 +44,38 @@ export const apiRoutes: FastifyPluginAsync = async (app) => {
     // The IP address is used for this limit only and never stored (SPEC §7).
     enforceRateLimit(limiter, clock, 'registerPerIp', req.ip);
     const body = parse(RegisterRequest, req.body);
+    // With ATTESTATION_REQUIRED off, an attestation sent by the app is ignored, never verified.
+    let useKey: Buffer | null = null;
+    if (attestation) {
+      // 401: the request is well formed but does not prove a genuine app. Missing and invalid get
+      // the same answer, so a client cannot learn which check failed.
+      const rejected = new ApiError('unauthorized', 'Device attestation missing or invalid');
+      if (!body.attestation) throw rejected;
+      const data = attestationRequestData(body.platform, body.appVersion);
+      if ((await attestation.verify(body.platform, body.attestation, data)) !== 'ok') {
+        throw rejected;
+      }
+      useKey = dedupeKey(keys.dedupeKey, ...attestationUseKey(body.attestation));
+    }
     const secret = newDeviceSecret();
     const t = now();
-    await db.insert(devices).values({
-      secretHash: hashSecret(secret),
-      platform: body.platform,
-      appVersion: body.appVersion,
-      createdAt: t,
-      lastSeenAt: t,
+    await db.transaction(async (tx) => {
+      if (useKey) {
+        // Each attestation registers one install (SPEC §10 scraper and fake-install threats).
+        const [fresh] = await tx
+          .insert(dedupeKeys)
+          .values({ key: useKey, expiresAt: addMs(t, ATTESTATION_USE_TTL_MS) })
+          .onConflictDoNothing()
+          .returning({ key: dedupeKeys.key });
+        if (!fresh) throw new ApiError('unauthorized', 'Device attestation missing or invalid');
+      }
+      await tx.insert(devices).values({
+        secretHash: hashSecret(secret),
+        platform: body.platform,
+        appVersion: body.appVersion,
+        createdAt: t,
+        lastSeenAt: t,
+      });
     });
     return reply.status(201).send({ secret, serverTime: t.toISOString() });
   });

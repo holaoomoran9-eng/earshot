@@ -5,6 +5,7 @@ import { type Clock, systemClock } from './clock.ts';
 import type { Db } from './db/client.ts';
 import { ApiError } from './errors.ts';
 import { apiRoutes } from './routes/api.ts';
+import { type AttestationVerifier, attestationVerifierFor } from './services/attestation.ts';
 import { healthRoutes } from './routes/health.ts';
 import { systemScheduler } from './scheduler.ts';
 import { type Catalog, PassthroughCatalog } from './services/catalog.ts';
@@ -19,6 +20,8 @@ export interface AppDeps {
   clock?: Clock;
   limiter?: RateLimiter;
   catalog?: Catalog;
+  /** Used only when `config.ATTESTATION_REQUIRED`; defaults to the real verifiers from env. */
+  attestation?: AttestationVerifier;
   /** Test hook: send logs to this stream even when NODE_ENV is test. */
   logStream?: NodeJS.WritableStream;
 }
@@ -29,6 +32,8 @@ export interface AppContext {
   limiter: RateLimiter;
   keys: ResolveKeys;
   catalog: Catalog;
+  /** Set exactly when registration requires a device attestation (SPEC §12 M6). */
+  attestation: AttestationVerifier | null;
 }
 
 function catalogFor(config: Config, db: Db, clock: Clock, log: FastifyBaseLogger): Catalog {
@@ -71,6 +76,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       dedupeKey: Buffer.from(config.DEDUPE_KEY, 'base64'),
     },
     catalog: deps.catalog ?? catalogFor(config, deps.db, clock, app.log),
+    attestation: config.ATTESTATION_REQUIRED
+      ? (deps.attestation ?? attestationVerifierFor(config, clock))
+      : null,
   };
   app.decorate('ctx', ctx);
   app.addHook('onReady', async () => {
