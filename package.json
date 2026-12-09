@@ -11,7 +11,7 @@
     }
   },
   "scripts": {
-    "bootstrap": "pnpm install && docker compose up -d --wait postgres && pnpm --filter @earshot/backend migrate && DATABASE_URL=postgres://earshot:earshot@localhost:5432/earshot_test pnpm --filter @earshot/backend migrate",
+    "bootstrap": "pnpm install && node scripts/setup-env.mjs && docker compose up -d --wait postgres && pnpm --filter @earshot/backend migrate && DATABASE_URL=postgres://earshot:earshot@localhost:5432/earshot_test pnpm --filter @earshot/backend migrate",
     "dev": "CATALOG_MODE=passthrough pnpm --filter @earshot/backend dev",
     "check": "pnpm run check:core && pnpm run check:android",
     "check:core": "pnpm run lint && pnpm run format:check && pnpm -r typecheck && pnpm -r test && node --test scripts/test/",

@@ -9,7 +9,7 @@ Done by the agent on this Mac on 2026-12-09 (reverse with `brew uninstall` if un
 pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homebrew, Android SDK
 (platform-tools, platforms 36 and 37, build-tools 36) in `~/Library/Android/sdk`.
 
-- [ ] Add to `~/.zshrc` so the tools are found in every shell:
+- [x] Add to `~/.zshrc` so the tools are found in every shell:
 
   ```sh
   export PATH="$HOME/.local/bin:$PATH"
@@ -29,7 +29,7 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 
 ## M0 checks
 
-- [ ] **Bootstrap**: from a clean clone run `pnpm run bootstrap` then `pnpm run check`.
+- [x] **Bootstrap**: from a clean clone run `pnpm run bootstrap` then `pnpm run check`.
       Expected: PostgreSQL starts in Docker (databases `earshot` and `earshot_test`), "No migrations
       yet." is printed twice, and every check passes ending with "✓ Manifest check passed".
 - [ ] **check:ios** (on the Mac, after installing Xcode): `pnpm run check:ios`.
