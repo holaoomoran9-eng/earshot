@@ -1,7 +1,8 @@
 {
   "platforms": ["android", "apple"],
   "apple": {
-    "modules": ["EarshotRadioModule"]
+    "modules": ["EarshotRadioModule"],
+    "appDelegateSubscribers": ["EarshotRadioAppDelegate"]
   },
   "android": {
     "modules": ["com.earshot.radio.EarshotRadioModule"]

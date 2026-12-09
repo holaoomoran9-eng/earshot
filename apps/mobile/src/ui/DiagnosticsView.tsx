@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { safePing } from '../diagnostics';
 import type { Pingable } from '../native';
 import { strings } from './strings';
@@ -18,7 +18,7 @@ export function DiagnosticsView({ radio, nowPlaying }: Props) {
     [radio, nowPlaying],
   );
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       {rows.map((r) => (
         <View
           key={r.label}
@@ -32,12 +32,12 @@ export function DiagnosticsView({ radio, nowPlaying }: Props) {
           </Text>
         </View>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
+  container: { gap: 12 },
   row: { gap: 4 },
   label: { fontWeight: '600' },
 });

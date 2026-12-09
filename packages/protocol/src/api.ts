@@ -270,3 +270,16 @@ export const endpoints = [
 ] as const satisfies readonly EndpointDef[];
 
 export type EndpointId = (typeof endpoints)[number]['id'];
+
+// Inferred types, so clients need no direct zod import.
+export type RegisterRequest = z.input<typeof RegisterRequest>;
+export type RegisterResponse = z.infer<typeof RegisterResponse>;
+export type TokensResponse = z.infer<typeof TokensResponse>;
+export type NowPlayingRequest = z.input<typeof NowPlayingRequest>;
+export type NowPlayingResponse = z.infer<typeof NowPlayingResponse>;
+export type Sighting = z.infer<typeof Sighting>;
+export type ResolveResponse = z.infer<typeof ResolveResponse>;
+export type InboxReaction = z.infer<typeof InboxReaction>;
+export type InboxResponse = z.infer<typeof InboxResponse>;
+export type ReactionKind = z.infer<typeof ReactionKind>;
+export type ReportReason = z.infer<typeof ReportReason>;

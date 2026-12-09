@@ -60,3 +60,11 @@ to SPEC behaviour. The agent will not build them until the owner decides each on
       extend `GET /v1/inbox` (an API change).
 - [ ] Designs still missing: Open in sheet; hide, block and report; Settings; onboarding steps 2–4;
       home-screen error states. Provide them, or accept plain versions built from the tokens.
+
+## M2 checks (risk gate)
+
+- [ ] Run part 1 of `docs/TEST_PHONE_MATRIX.md` (setup steps at the top) and send the filled tables.
+      Needs at least one Android phone (Android 12+) and one iPhone; rows 1 and 5–7 need two of the
+      same platform.
+- [ ] Gate decision after reading the results, above all the locked-iPhone rows: continue, change
+      what the product promises on iPhone, or stop.
