@@ -5,6 +5,7 @@ import { buildApp } from '../src/app.ts';
 import { FakeClock } from '../src/clock.ts';
 import type { Config } from '../src/config.ts';
 import { type Db, createDb } from '../src/db/client.ts';
+import type { AttestationVerifier } from '../src/services/attestation.ts';
 import type { Catalog } from '../src/services/catalog.ts';
 import { MemoryRateLimiter } from '../src/services/rateLimit.ts';
 
@@ -21,6 +22,8 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     ENCOUNTER_REF_KEY: Buffer.alloc(32, 1).toString('base64'),
     DEDUPE_KEY: Buffer.alloc(32, 2).toString('base64'),
     CATALOG_MODE: 'passthrough',
+    ATTESTATION_REQUIRED: false,
+    APP_ATTEST_ENVIRONMENT: 'production',
     ...overrides,
   };
 }
@@ -54,7 +57,13 @@ export interface Harness {
  * One app per test file over the shared test database. Every test starts with empty tables,
  * a fresh rate limiter and the clock at T0.
  */
-export function useHarness(options: { catalog?: (h: Harness) => Catalog } = {}): Harness {
+export function useHarness(
+  options: {
+    catalog?: (h: Harness) => Catalog;
+    config?: Partial<Config>;
+    attestation?: AttestationVerifier;
+  } = {},
+): Harness {
   const { db, pool } = createDb(TEST_DATABASE_URL);
   const h = { db, clock: new FakeClock(T0) } as Harness;
 
@@ -65,13 +74,15 @@ export function useHarness(options: { catalog?: (h: Harness) => Catalog } = {}):
     if (h.app) await h.app.close();
     const catalog = options.catalog?.(h);
     h.app = await buildApp({
-      config: testConfig(
-        catalog ? { CATALOG_MODE: 'musicbrainz', MB_USER_AGENT: TEST_MB_USER_AGENT } : {},
-      ),
+      config: testConfig({
+        ...(catalog ? { CATALOG_MODE: 'musicbrainz', MB_USER_AGENT: TEST_MB_USER_AGENT } : {}),
+        ...options.config,
+      }),
       db,
       clock: h.clock,
       limiter: h.limiter,
       ...(catalog ? { catalog } : {}),
+      ...(options.attestation ? { attestation: options.attestation } : {}),
     });
   });
   afterAll(async () => {

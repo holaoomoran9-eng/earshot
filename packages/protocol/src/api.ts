@@ -79,11 +79,37 @@ export const NoBody = z.undefined();
 // Endpoints (SPEC §7)
 // ---------------------------------------------------------------------------
 
+/**
+ * Device attestation sent with a registration (SPEC §10, M6). Required only when the backend runs
+ * with `ATTESTATION_REQUIRED=true`; optional in the schema so clients without it still validate.
+ * - `play_integrity` (Android): `token` is the Play Integrity token from a standard request whose
+ *   `requestHash` is the lowercase hex SHA-256 of `attestationRequestData(...)`.
+ * - `app_attest` (iPhone): `token` is the base64 attestation object from
+ *   `DCAppAttestService.attestKey`, with `clientDataHash` = SHA-256 of `attestationRequestData(...)`;
+ *   `keyId` is the base64 key identifier from `generateKey`. Each key registers one install.
+ */
+export const AttestationKind = z.enum(['play_integrity', 'app_attest']);
+export const Attestation = z.object({
+  kind: AttestationKind,
+  token: z.string().min(1).max(16_384),
+  keyId: z.string().min(1).max(256).optional(),
+});
+export type Attestation = z.infer<typeof Attestation>;
+
+/** The text an attestation is bound to; the app hashes it with SHA-256 (see `Attestation`). */
+export function attestationRequestData(
+  platform: z.infer<typeof Platform>,
+  appVersion: string,
+): string {
+  return `earshot-register-v1:${platform}:${appVersion}`;
+}
+
 /** POST /v1/devices */
 export const RegisterRequest = z.object({
   platform: Platform,
   appVersion: z.string().min(1).max(32),
   ageConfirmed: z.literal(true),
+  attestation: Attestation.optional(),
 });
 export const RegisterResponse = z.object({ secret: z.string(), serverTime: IsoTime });
 

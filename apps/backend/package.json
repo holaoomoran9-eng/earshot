@@ -11,6 +11,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "sim": "tsx tools/sim.ts",
+    "loadtest": "tsx --env-file-if-exists=.env tools/loadtest.ts",
     "openapi": "tsx tools/openapi.ts"
   },
   "devDependencies": {

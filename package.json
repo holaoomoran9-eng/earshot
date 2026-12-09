@@ -21,6 +21,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sim": "pnpm --filter @earshot/backend sim",
+    "loadtest": "pnpm --filter @earshot/backend loadtest",
     "android": "pnpm --filter @earshot/mobile android",
     "ios": "pnpm --filter @earshot/mobile ios"
   },
