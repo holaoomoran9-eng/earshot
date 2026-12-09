@@ -3,6 +3,7 @@ import { Sharing } from '../sharing';
 import {
   FakeApi,
   FakeClock,
+  FakeNowPlaying,
   FakeRadio,
   MemoryStore,
   T0,
@@ -20,10 +21,13 @@ function setup() {
   const radio = new FakeRadio(clock);
   const api = new FakeApi(clock);
   const store = new MemoryStore();
+  const player = new FakeNowPlaying();
   const resolved: string[] = [];
   const sharing = new Sharing({
     radio,
     api,
+    nowPlaying: player,
+    allowedSources: async () => ['com.spotify.music'],
     store,
     clock,
     strings,
@@ -31,7 +35,7 @@ function setup() {
       resolved.push(c.track.title);
     },
   });
-  return { clock, radio, api, store, sharing, resolved };
+  return { clock, radio, api, store, sharing, resolved, player };
 }
 
 describe('tick()', () => {
@@ -44,7 +48,7 @@ describe('tick()', () => {
     // Force every step to run on this tick.
     radio.tokens = [];
     const s = await sharing.state();
-    s.published = null;
+    s.np = { ...s.np, published: null };
     s.lastInboxPoll = null;
     const report = await sharing.tick();
     expect(report.steps).toEqual(['publish', 'refill', 'resolve', 'inbox']);
@@ -191,7 +195,7 @@ describe('tick()', () => {
     expect(api.names().filter((n) => n === 'inbox')).toHaveLength(1);
   });
 
-  it('publishes the test track, advertises when shared, and stops advertising when cleared', async () => {
+  it('publishes the test track at once, advertises when shared, stops when refused', async () => {
     const { sharing, radio, api } = setup();
     await sharing.start(3);
     await sharing.setTestTrack(track);
@@ -199,7 +203,7 @@ describe('tick()', () => {
     api.nowPlaying = { status: 'not_shared', reason: 'not_in_catalogue' };
     await sharing.setTestTrack({ title: 'Other', artist: 'X' });
     expect(radio.advertising).toBe(false);
-    expect((await sharing.state()).notShared).toBe('not_in_catalogue');
+    expect((await sharing.state()).np.notShared?.reason).toBe('not_in_catalogue');
     await sharing.setTestTrack(null);
     expect(radio.advertising).toBe(false);
   });
@@ -243,11 +247,13 @@ describe('session end', () => {
 
 describe('rule 1 of SPEC §10: off means off', () => {
   it('with sharing off, tick() touches neither the radio nor the backend', async () => {
-    const { sharing, radio, api } = setup();
+    const { sharing, radio, api, player } = setup();
+    player.play('Song', 'Band', { positionMs: 60_000 });
     radio.queue.push(sighting(tok(1), T0));
     for (let i = 0; i < 3; i++) await sharing.tick();
     expect(radio.calls).toEqual([]);
     expect(api.calls).toEqual([]);
+    expect(player.calls).toEqual([]);
   });
 
   it('after stop(), nothing advertises, scans or calls the backend', async () => {

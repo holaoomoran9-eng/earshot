@@ -42,6 +42,9 @@ const radio = new MacRadio(
 const sharing = new Sharing({
   radio,
   api,
+  // The Mac has no music reader: it shares the test track, like Diagnostics.
+  nowPlaying: { getCurrent: async () => null, getAccess: async () => 'granted' },
+  allowedSources: async () => null,
   store,
   clock: { now: () => Date.now() },
   strings: {
@@ -68,7 +71,7 @@ async function main() {
     process.exit(1);
   }
 
-  await sharing.start(3);
+  await sharing.start(3, { requireMusicAccess: false });
   await sharing.setTestTrack({ title: 'Earshot test track', artist: 'Diagnostics (mac)' });
   // Let the radio process report its state (current token) before printing it.
   for (let i = 0; i < 20 && !radio.getState().currentToken; i++)

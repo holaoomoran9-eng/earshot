@@ -42,6 +42,22 @@ export const MIN_TRACK_DURATION_MS = 30_000;
 export const MAX_TRACK_DURATION_MS = 1_200_000;
 export const PUBLISH_RETRY_BACKOFF_MS = [2_000, 4_000, 8_000] as const;
 export const PUBLISH_RETRY_STEADY_MS = 30_000;
+/**
+ * Android music players Earshot may read (SPEC §6). Verify each package against Google Play
+ * before release. Never add browsers, the main YouTube app, video, podcast or audiobook apps.
+ * `apps/mobile/plugins/withEarshotAndroidManifest.js` lists the same packages in `<queries>`;
+ * a test keeps the two in step.
+ */
+export const ANDROID_MUSIC_APPS = [
+  { package: 'com.spotify.music', label: 'Spotify' },
+  { package: 'com.google.android.apps.youtube.music', label: 'YouTube Music' },
+  { package: 'com.apple.android.music', label: 'Apple Music' },
+  { package: 'deezer.android.app', label: 'Deezer' },
+  { package: 'com.aspiro.tidal', label: 'Tidal' },
+  { package: 'com.amazon.mp3', label: 'Amazon Music' },
+  { package: 'com.soundcloud.android', label: 'SoundCloud' },
+  { package: 'com.qobuz.music', label: 'Qobuz' },
+] as const;
 
 // --- Plays (SPEC §7) ---
 export const PLAY_REFRESH_MS = 10 * 60_000;

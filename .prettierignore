@@ -8,3 +8,4 @@ apps/mobile/.expo/
 **/.build/
 apps/mobile/modules/*/android/build/
 docs/design/
+.claude/worktrees/

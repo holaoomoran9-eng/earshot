@@ -10,8 +10,8 @@ import {
   MIN_RSSI,
   PAYLOAD_BYTES,
   PENDING_MAX_RETRIES,
-  PLAY_REFRESH_MS,
   PROTOCOL_VERSION,
+  PUBLISH_AFTER_MS,
   REFILL_BELOW,
   RESOLVE_INTERVAL_MS,
   RESOLVE_WINDOW_SECONDS,
@@ -23,7 +23,23 @@ import {
   type NowPlayingRequest,
   type Track,
 } from '@earshot/protocol';
-import type { ApiPort, Clock, KeyValueStore, NativeRadioConfig, RadioPort } from './ports';
+import {
+  applyPut,
+  IDLE,
+  nextDueAt,
+  shouldAdvertise,
+  step as stepMachine,
+  type MachineState,
+  type NowPlayingReading,
+} from './nowPlaying';
+import type {
+  ApiPort,
+  Clock,
+  KeyValueStore,
+  NativeRadioConfig,
+  NowPlayingPort,
+  RadioPort,
+} from './ports';
 
 export interface SharingStrings {
   notificationTitle: string;
@@ -43,6 +59,9 @@ export interface ResolvedCatch {
 export interface SharingDeps {
   radio: RadioPort;
   api: ApiPort;
+  nowPlaying: NowPlayingPort;
+  /** Android: packages the user left enabled. null = no filter (iPhone reads Apple Music only). */
+  allowedSources: () => Promise<readonly string[] | null>;
   store: KeyValueStore;
   clock: Clock;
   strings: SharingStrings;
@@ -63,10 +82,14 @@ export interface SharingState {
   /** Server time, ms; null = until turned off. */
   sharingUntil: number | null;
   serverOffsetMs: number;
-  /** M2: a test track published from Diagnostics. M3 replaces it with the now-playing machine. */
+  /** Diagnostics: a test track that stands in for the music player. */
   testTrack: NowPlayingRequest | null;
-  published: { title: string; artist: string; refreshedAt: number } | null;
-  notShared: string | null;
+  /** The now-playing state machine (SPEC §6). */
+  np: MachineState;
+  /** Sharing needs music access, except for a Diagnostics session (test track). */
+  requireMusicAccess: boolean;
+  /** Why the last session ended, for the home screen. Cleared on the next start. */
+  stopReason: StopReason | null;
   pending: PendingSighting[];
   inboxCursor: string | null;
   lastInboxPoll: number | null;
@@ -80,8 +103,9 @@ export const INITIAL_STATE: SharingState = {
   sharingUntil: null,
   serverOffsetMs: 0,
   testTrack: null,
-  published: null,
-  notShared: null,
+  np: IDLE,
+  requireMusicAccess: true,
+  stopReason: null,
   pending: [],
   inboxCursor: null,
   lastInboxPoll: null,
@@ -140,11 +164,21 @@ class StepError extends Error {
   }
 }
 
+export type StopReason = 'user' | 'expired' | 'native' | 'music_access';
+
+export class MusicAccessError extends Error {
+  constructor() {
+    super('music_access');
+  }
+}
+
 export type TickStep = 'cutoff' | 'publish' | 'refill' | 'resolve' | 'inbox';
 
 export interface TickReport {
   ran: boolean;
   steps: TickStep[];
+  /** Device ms at which the next tick is needed sooner than the 30-second timer, or null. */
+  nextDueAt: number | null;
 }
 
 /**
@@ -172,11 +206,26 @@ export class Sharing {
     return this.d.clock.now() + s.serverOffsetMs;
   }
 
-  /** Turns sharing on for `hours`, or until turned off when null (SPEC §3 item 1). */
-  async start(hours: number | null): Promise<void> {
+  /**
+   * Turns sharing on for `hours`, or until turned off when null (SPEC §3 item 1). Throws
+   * MusicAccessError without music access (SPEC §6 "When access is missing"); Diagnostics may
+   * start without it to publish a test track.
+   */
+  async start(hours: number | null, opts: { requireMusicAccess?: boolean } = {}): Promise<void> {
+    const requireMusicAccess = opts.requireMusicAccess ?? true;
+    if (requireMusicAccess && (await this.d.nowPlaying.getAccess()) !== 'granted')
+      throw new MusicAccessError();
     const s = await this.state();
     const until = hours === null ? null : this.serverNow(s) + hours * 3_600_000;
-    await this.save({ ...s, active: true, sharingUntil: until, lastError: null });
+    await this.save({
+      ...s,
+      active: true,
+      sharingUntil: until,
+      lastError: null,
+      requireMusicAccess,
+      stopReason: null,
+      np: IDLE,
+    });
     this.d.radio.startSharing(
       radioConfig(this.d.strings),
       until,
@@ -188,14 +237,14 @@ export class Sharing {
   /** Turns everything off at once. Ending the play is part of the user's action. */
   async stop(): Promise<void> {
     await this.running?.catch(() => undefined);
-    await this.stopNow();
+    await this.stopNow('user');
   }
 
-  private async stopNow(): Promise<void> {
+  private async stopNow(reason: StopReason): Promise<void> {
     const s = await this.state();
     this.d.radio.stopSharing();
-    await this.save({ ...s, active: false, sharingUntil: null, published: null, notShared: null });
-    if (s.published)
+    await this.save({ ...s, active: false, sharingUntil: null, np: IDLE, stopReason: reason });
+    if (s.np.published)
       await this.d.api
         .deleteNowPlaying({ timeoutMs: TICK_NETWORK_BUDGET_MS })
         .catch(() => undefined);
@@ -228,18 +277,20 @@ export class Sharing {
     const steps: TickStep[] = [];
     let s = await this.state();
     // Off means off: no radio and no network calls while sharing is off (SPEC §10 rule 1).
-    if (!s.active) return { ran: false, steps };
+    if (!s.active) return { ran: false, steps, nextDueAt: null };
     const budget = new Budget(this.d.clock);
     s = { ...s, lastTickAt: this.d.clock.now() };
 
     // 1. Stop the session if sharingUntil has passed, or if it was stopped natively (notification).
     const radioState = this.d.radio.getState();
     const expired = s.sharingUntil !== null && this.serverNow(s) >= s.sharingUntil;
-    if (expired || !radioState.sharing) {
+    // Music access revoked while sharing: stop and explain (SPEC §6).
+    const noAccess = s.requireMusicAccess && (await this.d.nowPlaying.getAccess()) !== 'granted';
+    if (expired || !radioState.sharing || noAccess) {
       steps.push('cutoff');
       await this.save(s);
-      await this.stopNow();
-      return { ran: true, steps };
+      await this.stopNow(expired ? 'expired' : noAccess ? 'music_access' : 'native');
+      return { ran: true, steps, nextDueAt: null };
     }
 
     // Steps 2 to 5 run independently: a failure (offline, rate limit) is recorded and the next
@@ -259,37 +310,67 @@ export class Sharing {
     await attempt((st) => this.inboxStep(st, budget, steps)); // 5. poll the inbox
     s = { ...s, lastError: error };
     await this.save(s);
-    return { ran: true, steps };
+    return { ran: true, steps, nextDueAt: nextDueAt(s.np) };
   }
 
+  /** Reads the current track and runs the now-playing state machine (SPEC §6). */
   private async publishStep(
     s: SharingState,
     budget: Budget,
     steps: TickStep[],
   ): Promise<SharingState> {
     const now = this.d.clock.now();
-    const track = s.testTrack;
-    if (!track) {
-      if (!s.published) return s;
+    const reading: NowPlayingReading | null = s.testTrack
+      ? {
+          title: s.testTrack.title,
+          artist: s.testTrack.artist,
+          album: s.testTrack.album ?? null,
+          durationMs: s.testTrack.durationMs ?? null,
+          positionMs: PUBLISH_AFTER_MS,
+          isPlaying: true,
+          isAdvertisement: false,
+          source: null,
+        }
+      : await this.d.nowPlaying.getCurrent();
+    const allowed = s.testTrack ? null : await this.d.allowedSources();
+    const { state, commands } = stepMachine(s.np, reading, now, allowed);
+    let np = state;
+    let error: string | null = null;
+    for (const cmd of commands) {
       steps.push('publish');
-      this.d.radio.setAdvertising(false, this.d.strings.notificationWaiting);
-      await this.d.api.deleteNowPlaying(budget.call());
-      return { ...s, published: null, notShared: null };
+      if (cmd.kind === 'delete') {
+        // The play also times out on the server (PLAY_TIMEOUT), so a failure here is harmless.
+        await this.d.api.deleteNowPlaying(budget.call()).catch((e: unknown) => {
+          error ??= e instanceof Error ? e.message : String(e);
+        });
+        continue;
+      }
+      let res = null;
+      try {
+        res = await this.d.api.putNowPlaying(cmd.track, budget.call());
+      } catch (e) {
+        error ??= e instanceof Error ? e.message : String(e);
+      }
+      np = applyPut(np, cmd, res, this.d.clock.now());
     }
-    const same = s.published?.title === track.title && s.published?.artist === track.artist;
-    if (same && now - s.published!.refreshedAt < PLAY_REFRESH_MS) return s;
-    steps.push('publish');
-    const res = await this.d.api.putNowPlaying(track, budget.call());
-    const shared = res.status === 'shared';
+    this.syncAdvertising(s.np, np);
+    const next = { ...s, np };
+    if (error) throw new StepError(error, next);
+    return next;
+  }
+
+  /** Advertising follows the Published state, including the pause grace (SPEC §5). */
+  private syncAdvertising(before: MachineState, after: MachineState): void {
+    const was = shouldAdvertise(before);
+    const is = shouldAdvertise(after);
+    const label = (m: MachineState) =>
+      m.published && m.published.pausedAt === null ? m.published.track.title : null;
+    if (was === is && label(before) === label(after)) return;
+    const title = label(after);
     this.d.radio.setAdvertising(
-      shared,
-      shared ? this.d.strings.notificationSharing(track.title) : this.d.strings.notificationWaiting,
+      is,
+      title ? this.d.strings.notificationSharing(title) : this.d.strings.notificationWaiting,
     );
-    return {
-      ...s,
-      published: shared ? { title: track.title, artist: track.artist, refreshedAt: now } : null,
-      notShared: shared ? null : (res.reason ?? res.status),
-    };
   }
 
   private async refillStep(

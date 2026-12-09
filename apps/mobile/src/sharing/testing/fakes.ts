@@ -9,12 +9,15 @@ import type {
   CallOptions,
   Clock,
   KeyValueStore,
+  MusicAccess,
   NativeRadioConfig,
   NativeRadioState,
   NativeSighting,
   NativeToken,
+  NowPlayingPort,
   RadioPort,
 } from '../ports';
+import type { NowPlayingReading } from '../nowPlaying';
 import type { SharingStrings } from '../sharing';
 
 export const T0 = Date.UTC(2026, 11, 9, 12, 3, 10);
@@ -169,3 +172,36 @@ export function sighting(token: string, seenAt: number, rssi = -60): NativeSight
 }
 
 export const tok = (n: number) => `a${n.toString(16).padStart(19, '0')}`;
+
+/** A music player the test drives by hand. */
+export class FakeNowPlaying implements NowPlayingPort {
+  calls: string[] = [];
+  access: MusicAccess = 'granted';
+  current: NowPlayingReading | null = null;
+  async getCurrent() {
+    this.calls.push('getCurrent');
+    return this.current;
+  }
+  async getAccess() {
+    this.calls.push('getAccess');
+    return this.access;
+  }
+  /** Starts a track in a player; `positionMs` defaults to 0. */
+  play(title: string, artist: string, extra: Partial<NowPlayingReading> = {}): NowPlayingReading {
+    this.current = {
+      title,
+      artist,
+      album: null,
+      durationMs: 200_000,
+      positionMs: 0,
+      isPlaying: true,
+      isAdvertisement: false,
+      source: 'com.spotify.music',
+      ...extra,
+    };
+    return this.current;
+  }
+  pause() {
+    if (this.current) this.current = { ...this.current, isPlaying: false };
+  }
+}

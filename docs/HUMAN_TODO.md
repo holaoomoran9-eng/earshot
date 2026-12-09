@@ -47,19 +47,11 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 
 ## Design decisions (before M4)
 
-The design handoff (`docs/design/DESIGN.md`, "Spec changes these designs ask for") proposes changes
-to SPEC behaviour. The agent will not build them until the owner decides each one:
-
-- [ ] Three tabs (Dial, Echoes, Tape) replace the Nearby and Activity screens of SPEC §9; Settings
-      opens from the dial.
-- [ ] **In sync** screen: shown when a catch is the same catalogue track the user is publishing.
-      Client-only rule, no API change.
-- [ ] **Today's tape** tab, including saving the cassette as an image (needs a photo-library
-      permission, which SPEC §9 does not list).
-- [ ] **Week bars** on Echoes need reach per day for 7 days: keep daily totals on the phone, or
-      extend `GET /v1/inbox` (an API change).
-- [ ] Designs still missing: Open in sheet; hide, block and report; Settings; onboarding steps 2–4;
-      home-screen error states. Provide them, or accept plain versions built from the tokens.
+Decided by the owner on 2026-12-09: follow the design **without the Tape tab** (no photo-library
+permission). Dial and Echoes tabs and the In sync screen come from the design. Week bars are built
+from daily totals kept on the phone, so the API does not change. Screens the design does not cover
+(Open in sheet; hide, block and report; Settings; onboarding steps 2–4; home error states) are
+built plainly from the design tokens.
 
 ## M2 checks (risk gate)
 
@@ -68,3 +60,26 @@ to SPEC behaviour. The agent will not build them until the owner decides each on
       same platform.
 - [x] Gate decision: owner reported the tests passed and chose to continue (2026-12-09).
 - [ ] Paste the filled part 1 tables into `docs/progress/M2.md` for the record.
+
+## M3 checks (product gate)
+
+Steps in `docs/TEST_PHONE_MATRIX.md` part 2 (rows 13–22). Record the table in
+`docs/progress/M3.md`.
+
+- [ ] Rows 13–15: Spotify and YouTube Music on Android, Apple Music on iPhone; the other phones list
+      title and artist. Record times against SPEC §3.
+- [ ] Row 16: pausing for more than 60 seconds stops that phone's broadcast.
+- [ ] Row 17: a locked iPhone changes track in Apple Music; a nearby Android phone shows the new
+      track after their next exchange.
+- [ ] Row 18: a phone with no network for 10 minutes shows the track after reconnecting.
+- [ ] Row 19: battery use over one hour of sharing, one phone of each platform.
+- [ ] Gate: use it for a day on both platforms and confirm the product is worth finishing.
+
+## M5 (catalogue matching)
+
+- [ ] Choose a real contact (email or URL) for `MB_USER_AGENT` on staging and production, in the
+      form `Earshot/<version> ( <contact> )`. MusicBrainz may block anonymous clients.
+- [ ] If Earshot will earn money, ask the MetaBrainz Foundation about commercial use (SPEC §14).
+- [ ] After the app side of M5: play 20 popular tracks on the test phones against a backend with
+      `CATALOG_MODE=musicbrainz`; each is matched and shows cover art. Record misses in
+      `docs/progress/M5.md`.

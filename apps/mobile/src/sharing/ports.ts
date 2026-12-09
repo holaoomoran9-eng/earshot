@@ -55,3 +55,11 @@ export interface Clock {
   /** Device time, ms. */
   now(): number;
 }
+
+export type MusicAccess = 'granted' | 'denied' | 'undetermined';
+
+/** The earshot-now-playing module as tick() sees it (SPEC §6). */
+export interface NowPlayingPort {
+  getCurrent(): Promise<import('./nowPlaying').NowPlayingReading | null>;
+  getAccess(): Promise<MusicAccess>;
+}

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ensureRegistered, forgetSecret, getSecret } from '../api/device';
-import { sqliteStore } from '../db/kv';
-import { radio, recentCatches, sharing } from '../sharing';
+import { encounters } from '../db/encounters';
+import { radio, recentEncounters, runTick, sharing } from '../sharing';
+import { phase } from '../sharing/nowPlaying';
 import type { NativeRadioState } from '../sharing/ports';
 import { requestBluetoothPermissions } from '../sharing/permissions';
-import type { ResolvedCatch, SharingState } from '../sharing/sharing';
+import type { Encounter } from '../db/encounters';
+import type { SharingState } from '../sharing/sharing';
 import { strings } from './strings';
 
 const s = strings.diagnostics;
@@ -21,7 +23,7 @@ export function RadioPanel() {
   const [state, setState] = useState<NativeRadioState | null>(null);
   const [session, setSession] = useState<SharingState | null>(null);
   const [registered, setRegistered] = useState(false);
-  const [catches, setCatches] = useState<ResolvedCatch[]>([]);
+  const [catches, setCatches] = useState<Encounter[]>([]);
   const [busy, setBusy] = useState(false);
   const [forceQuit, setForceQuit] = useState(false);
 
@@ -29,7 +31,7 @@ export function RadioPanel() {
     setState(radio.getState());
     setSession({ ...(await sharing.state()) });
     setRegistered(!!(await getSecret()));
-    setCatches(await recentCatches());
+    setCatches(await recentEncounters());
   }, []);
 
   useEffect(() => {
@@ -62,7 +64,8 @@ export function RadioPanel() {
     await ensureRegistered();
     const p = await requestBluetoothPermissions();
     if (p !== 'granted') throw new Error(s.permissionDenied);
-    await sharing.start(3);
+    // A Diagnostics session may run without music access, to publish the test track.
+    await sharing.start(3, { requireMusicAccess: false });
   });
 
   // New registration and fresh tokens, so a test row can be repeated at once.
@@ -70,7 +73,7 @@ export function RadioPanel() {
     await sharing.reset();
     radio.wipe();
     await forgetSecret();
-    await sqliteStore.delete('diagnostics.catches');
+    await encounters.clear();
     await ensureRegistered();
   });
 
@@ -89,9 +92,12 @@ export function RadioPanel() {
         ['Queue (native)', String(state.queueSize)],
         ['Pending (resolve)', String(session?.pending.length ?? 0)],
         ['Server offset', `${Math.round(state.serverOffsetMs)} ms`],
+        ['Now playing', session ? phase(session.np) : '–'],
         [
           'Published',
-          session?.published ? `${session.published.title}` : (session?.notShared ?? '–'),
+          session?.np.published
+            ? `${session.np.published.track.title} (${session.np.published.status})`
+            : (session?.np.notShared?.reason ?? '–'),
         ],
         ['Last tick', time(session?.lastTickAt)],
         ['Last wake', time(state.lastWakeAt)],
@@ -138,7 +144,7 @@ export function RadioPanel() {
           onPress={run(async () => radio.injectSighting(randomToken(), -60))}
           disabled={busy || !state?.sharing}
         />
-        <Button label={s.tick} onPress={run(() => sharing.tick())} disabled={busy} />
+        <Button label={s.tick} onPress={run(runTick)} disabled={busy} />
         <Button label={s.reset} onPress={reset} disabled={busy} />
       </View>
       {rows.map(([k, v]) => (

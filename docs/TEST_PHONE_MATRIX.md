@@ -103,4 +103,30 @@ Mark each as confirmed, not confirmed, or not tested, with notes.
 
 ## Part 2 (Milestone 3)
 
-Written when Milestone 3 starts.
+Real music instead of the test track. Same setup as above (backend `pnpm run dev`, development
+builds with `EARSHOT_API_URL`), then on each phone:
+
+1. Open the app (home screen "Nearby"). Under **Music access**:
+   - Android: read the disclosure, tap **Open notification access**, switch Earshot on, come back.
+   - iPhone: tap **Allow Apple Music access** and accept.
+2. Android: **Settings** (top right) lists the music apps; leave Spotify and YouTube Music on.
+3. Choose **3 h** and tap **Start sharing**. Accept the Nearby devices / Bluetooth prompt.
+4. A track found from another phone appears under **Heard nearby** with title and artist. That
+   moment is the result to time. Diagnostics still shows `Now playing` (idle, candidate,
+   published, paused) and `Advertising`.
+
+Use **Reset device (new tokens)** in Diagnostics between steps when a step needs a fresh catch;
+after a reset, start sharing again from the home screen.
+
+| #   | Step                                                                                                                                          | Expected                                                                                                           | Result (time) | Notes |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------- | ----- |
+| 13  | Android A plays a track in **Spotify**. Other phones sharing nearby, Android B locked, iPhone open.                                           | Home on A shows "Now sharing: <title>" after about 10 s. Each other phone lists title and artist. Time against §3. |               |       |
+| 14  | Repeat 13 with **YouTube Music**.                                                                                                             | Same.                                                                                                              |               |       |
+| 15  | An iPhone plays a track in **Apple Music** (Earshot in the background, then locked).                                                          | The other phones list it. Time against §3.                                                                         |               |       |
+| 16  | On a sharing phone, pause the music for **90 s**.                                                                                             | During the first 60 s home says "Paused…" and Diagnostics `Advertising` is `true`; after 60 s it is `false`.       |               |       |
+| 17  | Locked iPhone with Apple Music: skip to the next track from the lock screen. A nearby Android phone is sharing.                               | After their next exchange the Android phone lists the new track.                                                   |               |       |
+| 18  | Turn off Wi-Fi and mobile data on phone A. Phone B plays a new track nearby. Wait 10 minutes, then restore A's network and open Earshot.      | Phone A lists B's track.                                                                                           |               |       |
+| 19  | Battery: charge to at least 80 %, close other apps, share for 1 hour with music playing and another phone nearby. One phone of each platform. | Record the level before and after. Target under 4 % per hour.                                                      |               |       |
+| 20  | Android: in Settings switch Spotify off, play in Spotify.                                                                                     | Nothing is shared ("Waiting for music"). Switch it back on: sharing resumes.                                       |               |       |
+| 21  | Turn off Earshot's notification access (Android) or Apple Music access (iPhone, in Settings) while sharing.                                   | Sharing stops; home says "Sharing stopped because music access was turned off."                                    |               |       |
+| 22  | Android: play a podcast or a video in an app that is not on the list (for example Chrome).                                                    | Nothing is shared.                                                                                                 |               |       |
