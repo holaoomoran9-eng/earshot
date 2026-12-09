@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
-    "sim": "tsx tools/sim.ts"
+    "sim": "tsx tools/sim.ts",
+    "openapi": "tsx tools/openapi.ts"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",

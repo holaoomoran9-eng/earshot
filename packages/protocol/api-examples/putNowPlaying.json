@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/v1/now-playing",
+    "body": {
+      "title": "Teardrop",
+      "artist": "Massive Attack",
+      "album": "Mezzanine",
+      "durationMs": 330000
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "status": "shared"
+    }
+  }
+}

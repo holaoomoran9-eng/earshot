@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/v1/inbox",
+    "query": {
+      "cursor": "01938a6e-7c1a-7b2e-9f3a-2c4d5e6f7a8b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "reactions": [
+        {
+          "id": "01938a6e-8d2b-7c3f-8a4b-3d5e6f7a8b9c",
+          "kind": "love",
+          "track": {
+            "title": "Teardrop",
+            "artist": "Massive Attack"
+          },
+          "at": "2026-12-09T12:06:00.000Z"
+        }
+      ],
+      "reachedToday": 3,
+      "cursor": "01938a6e-8d2b-7c3f-8a4b-3d5e6f7a8b9c"
+    }
+  }
+}

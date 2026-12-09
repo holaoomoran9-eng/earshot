@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/tokens"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "serverTime": "2026-12-09T12:03:10.000Z",
+      "tokens": [
+        {
+          "token": "0123456789abcdef0123",
+          "validFrom": "2026-12-09T12:00:00.000Z",
+          "validTo": "2026-12-09T12:15:00.000Z"
+        },
+        {
+          "token": "9f86d081884c7d659a2f",
+          "validFrom": "2026-12-09T12:15:00.000Z",
+          "validTo": "2026-12-09T12:30:00.000Z"
+        }
+      ]
+    }
+  }
+}

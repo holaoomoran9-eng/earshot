@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/encounters/resolve",
+    "body": {
+      "sightings": [
+        {
+          "token": "0123456789abcdef0123",
+          "seenAt": "2026-12-09T12:05:00.000Z"
+        },
+        {
+          "token": "ffffffffffffffffffff",
+          "seenAt": "2026-12-09T09:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "results": [
+        {
+          "status": "ok",
+          "encounterRef": "q3J5bWZ3bE9pY2JkS2xtTnBxUnN0VXZXeFl6MDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6",
+          "track": {
+            "title": "Teardrop",
+            "artist": "Massive Attack",
+            "album": "Mezzanine"
+          }
+        },
+        {
+          "status": "expired"
+        }
+      ]
+    }
+  }
+}

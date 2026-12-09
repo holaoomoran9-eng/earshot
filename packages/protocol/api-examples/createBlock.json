@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/blocks",
+    "body": {
+      "encounterRef": "q3J5bWZ3bE9pY2JkS2xtTnBxUnN0VXZXeFl6MDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6"
+    }
+  },
+  "response": {
+    "status": 204
+  }
+}
