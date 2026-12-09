@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/devices",
+    "body": {
+      "platform": "android",
+      "appVersion": "0.1.0",
+      "ageConfirmed": true
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "secret": "bXlfMzJfcmFuZG9tX2J5dGVzX2luX2Jhc2U2NHVybF9fXw",
+      "serverTime": "2026-12-09T12:00:00.000Z"
+    }
+  }
+}
