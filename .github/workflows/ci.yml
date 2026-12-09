@@ -39,7 +39,15 @@ jobs:
   android:
     name: android (prebuild, native tests, debug build, manifest check)
     runs-on: ubuntu-latest
+    env:
+      # One ABI is enough to prove the build; all four exhaust the runner's disk.
+      ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/2[0-6]* /opt/ghc \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
