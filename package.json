@@ -1,0 +1,36 @@
+{
+  "name": "earshot",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "bootstrap": "pnpm install && docker compose up -d --wait postgres && pnpm --filter @earshot/backend migrate && DATABASE_URL=postgres://earshot:earshot@localhost:5432/earshot_test pnpm --filter @earshot/backend migrate",
+    "dev": "CATALOG_MODE=passthrough pnpm --filter @earshot/backend dev",
+    "check": "pnpm run check:core && pnpm run check:android",
+    "check:core": "pnpm run lint && pnpm run format:check && pnpm -r typecheck && pnpm -r test && node --test scripts/test/",
+    "check:android": "node scripts/check-android.mjs",
+    "check:ios": "node scripts/check-ios.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sim": "pnpm --filter @earshot/backend sim",
+    "android": "pnpm --filter @earshot/mobile android",
+    "ios": "pnpm --filter @earshot/mobile ios"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}
