@@ -1,0 +1,41 @@
+{
+  "created": "2026-12-09T12:00:01.087Z",
+  "count": 3,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "0d7e9f1a-4b6c-4d8e-a0f2-3b5d7f9a1c81",
+      "score": 62,
+      "title": "Late Night Tape 4",
+      "length": 241000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "The Basement Tapes Collective",
+          "artist": {
+            "id": "1e8f0a2b-5c7d-4e9f-b1a3-4c6e8a0b2d91",
+            "name": "The Basement Tapes Collective",
+            "sort-name": "Basement Tapes Collective, The"
+          }
+        }
+      ],
+      "first-release-date": "2019",
+      "releases": [
+        {
+          "id": "2f9a1b3c-6d8e-4f0a-c2b4-5d7f9b1c3ea1",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Tapes",
+          "status": "Official",
+          "release-group": {
+            "id": "3a0b2c4d-7e9f-4a1b-d3c5-6e8a0c2d4fb1",
+            "primary-type": "Album"
+          },
+          "date": "2019",
+          "track-count": 9,
+          "media": []
+        }
+      ]
+    }
+  ]
+}
