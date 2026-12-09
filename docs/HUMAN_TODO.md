@@ -18,10 +18,10 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
   export PATH="$ANDROID_HOME/platform-tools:$PATH"
   ```
 
-- [ ] Install **Xcode** from the App Store (only the Command Line Tools are installed; iPhone builds
+- [x] Install **Xcode** from the App Store (only the Command Line Tools are installed; iPhone builds
       and XCTest need full Xcode), then `sudo xcode-select -s /Applications/Xcode.app` and install an
       iOS simulator runtime.
-- [ ] Install CocoaPods if `expo prebuild --platform ios` asks for it.
+- [x] Install CocoaPods if `expo prebuild --platform ios` asks for it.
 - [ ] Join the Apple Developer Program and register the test iPhones.
 - [ ] Have the test phones ready: two iPhones and two Android 12+ phones.
 - [ ] Settle the decisions in SPEC §16 or accept their defaults. Also choose the final app
@@ -32,7 +32,7 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 - [x] **Bootstrap**: from a clean clone run `pnpm run bootstrap` then `pnpm run check`.
       Expected: PostgreSQL starts in Docker (databases `earshot` and `earshot_test`), "No migrations
       yet." is printed twice, and every check passes ending with "✓ Manifest check passed".
-- [ ] **check:ios** (on the Mac, after installing Xcode): `pnpm run check:ios`.
+- [x] **check:ios** (on the Mac, after installing Xcode): `pnpm run check:ios`.
       Expected: both Swift packages report their tests passed, the simulator build succeeds, and
       "✓ Info.plist check passed (no location keys)." is printed.
 - [ ] **iPhone development build**: connect an iPhone, then `pnpm run ios -- --device`.

@@ -11,6 +11,8 @@ const BLOCKED_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.READ_EXTERNAL_STORAGE',
   'android.permission.WRITE_EXTERNAL_STORAGE',
+  'android.permission.USE_BIOMETRIC',
+  'android.permission.USE_FINGERPRINT',
 ];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -45,6 +47,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     blockedPermissions: BLOCKED_PERMISSIONS,
   },
   plugins: [
+    // Listed first: Expo applies Info.plist mods in reverse order, so this runs last.
+    './plugins/withoutBiometrics',
     'expo-router',
     'expo-status-bar',
     'expo-sqlite',
