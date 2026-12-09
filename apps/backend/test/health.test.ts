@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HealthResponse } from '@earshot/protocol';
 import { buildApp } from '../src/app.ts';
-import { call, testConfig, useHarness } from './helpers.ts';
+import { TEST_MB_USER_AGENT, call, testConfig, useHarness } from './helpers.ts';
 
 describe('GET /v1/health', () => {
   const h = useHarness();
@@ -18,12 +18,14 @@ describe('GET /v1/health', () => {
     expect(res.json()).toEqual({ error: { code: 'not_found', message: 'Not found' } });
   });
 
-  it('refuses musicbrainz mode until Milestone 5', async () => {
-    await expect(
-      buildApp({
-        config: testConfig({ CATALOG_MODE: 'musicbrainz', MB_USER_AGENT: 'x' }),
-        db: h.db,
-      }),
-    ).rejects.toThrow(/Milestone 5/);
+  it('starts in musicbrainz mode', async () => {
+    const app = await buildApp({
+      config: testConfig({ CATALOG_MODE: 'musicbrainz', MB_USER_AGENT: TEST_MB_USER_AGENT }),
+      db: h.db,
+    });
+    expect(app.ctx.catalog.mode).toBe('musicbrainz');
+    const res = await app.inject({ method: 'GET', url: '/v1/health' });
+    expect(res.statusCode).toBe(200);
+    await app.close();
   });
 });

@@ -94,7 +94,8 @@ export const apiRoutes: FastifyPluginAsync = async (app) => {
     enforceRateLimit(limiter, clock, 'resolveSightings', id, body.sightings.length);
     const t = now();
     const results = [];
-    for (const s of body.sightings) results.push(await resolveOne(db, keys, id, s, t));
+    for (const s of body.sightings)
+      results.push(await resolveOne(db, keys, id, s, t, catalog.mode));
     return { results };
   });
 

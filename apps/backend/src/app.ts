@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { ErrorResponse } from '@earshot/protocol';
 import type { Config } from './config.ts';
 import { type Clock, systemClock } from './clock.ts';
@@ -6,7 +6,10 @@ import type { Db } from './db/client.ts';
 import { ApiError } from './errors.ts';
 import { apiRoutes } from './routes/api.ts';
 import { healthRoutes } from './routes/health.ts';
+import { systemScheduler } from './scheduler.ts';
 import { type Catalog, PassthroughCatalog } from './services/catalog.ts';
+import { MusicBrainzClient } from './services/musicbrainz.ts';
+import { MusicBrainzCatalog } from './services/musicbrainzCatalog.ts';
 import { MemoryRateLimiter, type RateLimiter } from './services/rateLimit.ts';
 import type { ResolveKeys } from './services/resolve.ts';
 
@@ -28,9 +31,16 @@ export interface AppContext {
   catalog: Catalog;
 }
 
-function catalogFor(config: Config): Catalog {
+function catalogFor(config: Config, db: Db, clock: Clock, log: FastifyBaseLogger): Catalog {
   if (config.CATALOG_MODE === 'passthrough') return new PassthroughCatalog();
-  throw new Error('CATALOG_MODE=musicbrainz is implemented in Milestone 5');
+  // config.ts guarantees MB_USER_AGENT in this mode.
+  return new MusicBrainzCatalog(
+    db,
+    new MusicBrainzClient(config.MB_USER_AGENT!),
+    clock,
+    systemScheduler,
+    { onError: (errName) => log.error({ errName }, 'catalogue lookup failed') },
+  );
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -51,17 +61,24 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     bodyLimit: 64 * 1024,
   });
 
+  const clock = deps.clock ?? systemClock;
   const ctx: AppContext = {
     db: deps.db,
-    clock: deps.clock ?? systemClock,
+    clock,
     limiter: deps.limiter ?? new MemoryRateLimiter(),
     keys: {
       encounterRefKey: Buffer.from(config.ENCOUNTER_REF_KEY, 'base64'),
       dedupeKey: Buffer.from(config.DEDUPE_KEY, 'base64'),
     },
-    catalog: deps.catalog ?? catalogFor(config),
+    catalog: deps.catalog ?? catalogFor(config, deps.db, clock, app.log),
   };
   app.decorate('ctx', ctx);
+  app.addHook('onReady', async () => {
+    await ctx.catalog.start?.();
+  });
+  app.addHook('onClose', async () => {
+    ctx.catalog.stop?.();
+  });
 
   app.setErrorHandler((err, _req, reply) => {
     let body: ErrorResponse;

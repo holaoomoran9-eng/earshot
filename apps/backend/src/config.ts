@@ -4,6 +4,9 @@ const base64Key = z
   .string()
   .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be 32 random bytes in base64');
 
+/** SPEC §7 rule 4: `Earshot/<version> ( <contact> )`. */
+const MB_USER_AGENT_FORM = /^Earshot\/\S+ \( \S.* \)$/;
+
 export const ConfigSchema = z
   .object({
     DATABASE_URL: z.string().min(1),
@@ -27,6 +30,12 @@ export const ConfigSchema = z
         code: 'custom',
         path: ['MB_USER_AGENT'],
         message: 'MB_USER_AGENT is required in musicbrainz mode',
+      });
+    } else if (c.MB_USER_AGENT && !MB_USER_AGENT_FORM.test(c.MB_USER_AGENT)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MB_USER_AGENT'],
+        message: 'MB_USER_AGENT must look like "Earshot/<version> ( <contact> )"',
       });
     }
   });
