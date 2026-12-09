@@ -175,6 +175,7 @@ final class RadioEngine: NSObject {
     queue.sync {
       session = Session()
       sightings.clear()
+      UserDefaults.standard.removeObject(forKey: "earshot.terminatedWhileSharing")
       saveSession()
       saveSightings()
       refresh()

@@ -54,6 +54,22 @@ public class EarshotRadioModule: Module {
         UNNotificationRequest(identifier: "earshot.reactions", content: content, trigger: nil))
     }
 
+    /// iPhone has no ongoing notification: a local notification tells the user when the
+    /// session ends (SPEC §9). Scheduled at sharingUntil (device time), cancelled on stop.
+    Function("scheduleNotification") { (id: String, atMs: Double, title: String, body: String) in
+      let content = UNMutableNotificationContent()
+      content.title = title
+      content.body = body
+      let seconds = max(1, atMs / 1000 - Date().timeIntervalSince1970)
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+      UNUserNotificationCenter.current().add(
+        UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    Function("cancelNotification") { (id: String) in
+      UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+    }
+
     AsyncFunction("requestNotifications") { (promise: Promise) in
       UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
         promise.resolve(ok ? "granted" : "denied")

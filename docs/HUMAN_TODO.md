@@ -117,3 +117,52 @@ same with `ios`). Uninstall the old build first so onboarding runs.
       anywhere. Accept, or add a plain history list?
 - [ ] Set `privacyPolicyUrl` in `app.config.ts` `extra` once the policy is published (M6); the
       Settings row is disabled until then.
+
+## M6 (launch hardening)
+
+Release builds (from `docs/progress/M6-release.md`):
+
+- [ ] Create the Expo/EAS account and run `eas init` in `apps/mobile`; commit the `projectId` it
+      writes (not a secret).
+- [ ] Set `EARSHOT_API_URL` (https) in the EAS `preview` and `production` environments once the
+      backend is hosted (`eas env:create --name EARSHOT_API_URL --environment production`).
+- [ ] Android signing: let EAS create the upload key on the first production build, or create one
+      with `keytool` outside the repository and use the `EARSHOT_UPLOAD_*` variables. Enrol in
+      Play App Signing.
+- [ ] Choose the final app identifiers (placeholder `com.earshot.app`), create the Play Console app
+      and upload the first bundle to internal testing by hand; add a Play service-account JSON for
+      `eas submit`.
+- [ ] Apple: App Store Connect record, EAS-managed distribution certificate and profile; give
+      `ascAppId` and the team to `eas submit`.
+- [ ] Gate: `eas build --profile production --platform all`, upload to TestFlight and Play internal
+      testing, then rerun the phone matrix and the battery run on those builds.
+
+Attestation (from `docs/progress/M6-backend.md`):
+
+- [ ] Play Integrity: link a Google Cloud project in Play Console, enable the Play Integrity API,
+      create a service account allowed to decode tokens; set `PLAY_INTEGRITY_SERVICE_ACCOUNT` (base64
+      JSON, secret) and `PLAY_INTEGRITY_PACKAGE_NAME`.
+- [ ] App Attest: enable the capability on the App ID; set `APP_ATTEST_APP_ID`
+      (`<TeamID>.<bundle id>`) and `APP_ATTEST_ENVIRONMENT=production`.
+- [ ] Turn `ATTESTATION_REQUIRED=true` on only after the app sends attestations (not built yet) and
+      one real token from each platform has passed.
+- [ ] Optional: rerun `pnpm run loadtest` on a quiet machine and record it.
+
+Privacy and stores (from `docs/progress/M6-docs.md`):
+
+- [ ] Qualified review of `docs/PRIVACY_POLICY_DRAFT.md`, `docs/PLAY_DATA_SAFETY.md`,
+      `docs/APP_STORE_PRIVACY.md` and the age rating; fill every `[TO DECIDE]` (legal entity,
+      contact, legal bases, host and region, DPIA, minimum age per country, access requests).
+- [ ] Publish the policy and set its URL in `privacyPolicyUrl` (app config `extra`), Play Console
+      and App Store Connect.
+- [ ] Record an unlisted video of two phones exchanging songs, one locked, for the Play
+      `connectedDevice` declaration and App Review.
+- [ ] Store fields: review contact, support and marketing URLs, copyright, categories; icon,
+      screenshots and the Play feature graphic (sizes in `docs/STORE_LISTING.md`).
+- [ ] Decide who reviews reports, and with what tool (they are kept 90 days).
+- [ ] Decide on backups: Android `allowBackup` is on and iOS backs up app files, so catch history
+      can reach Google/iCloud backups. Turn backups off for Earshot's data?
+- [ ] Decide whether to build the cover-art proxy (SPEC §15) before launch, or keep the disclosure
+      that phones load covers from the Cover Art Archive directly (it sees their IP address).
+- [ ] Before filling Play Console, check the permission list of the **release** merged manifest
+      (`pnpm run check:release` prints it; 10 permissions, no location, at the last run).

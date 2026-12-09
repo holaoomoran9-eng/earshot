@@ -77,9 +77,28 @@ export const sharing: Sharing = new Sharing({
 });
 
 /** Starts a session with the In sync memory cleared. */
+const SESSION_END_ID = 'earshot.session-end';
+
+/** Starts a session with the In sync memory cleared. */
 export async function goOnAir(hours: number | null): Promise<void> {
   inSyncShown = [];
   await sharing.start(hours);
+  // iPhone has no ongoing notification: tell the user when the session ends (SPEC §9).
+  const s = await sharing.state();
+  EarshotRadio.cancelNotification(SESSION_END_ID);
+  if (s.active && s.sharingUntil !== null)
+    EarshotRadio.scheduleNotification(
+      SESSION_END_ID,
+      s.sharingUntil - s.serverOffsetMs,
+      strings.sharing.sessionEndedTitle,
+      strings.sharing.sessionEndedBody,
+    );
+}
+
+/** Stop from the app: the scheduled "session ended" notification is no longer needed. */
+export async function stopSharing(): Promise<void> {
+  EarshotRadio.cancelNotification(SESSION_END_ID);
+  await sharing.stop();
 }
 
 let early: ReturnType<typeof setTimeout> | null = null;
@@ -97,6 +116,9 @@ export async function runTick(): Promise<TickReport> {
     const wait = report.nextDueAt - Date.now();
     if (wait < RESOLVE_INTERVAL_MS) early = setTimeout(() => void runTick(), Math.max(wait, 250));
   }
+  // Stopped for another reason (music access revoked): drop the pending end notification.
+  if (report.steps.includes('cutoff') && !(await sharing.state()).active)
+    EarshotRadio.cancelNotification(SESSION_END_ID);
   await purgeIfDue();
   return report;
 }
@@ -119,7 +141,11 @@ export function deleteMyData(): Promise<void> {
   return deleteAll({
     api,
     stopSharing: () => sharing.reset(),
-    wipeRadio: () => EarshotRadio.wipe(),
+    wipeRadio: () => {
+      EarshotRadio.cancelNotification(SESSION_END_ID);
+      EarshotRadio.wipe();
+    },
+    wipeNowPlaying: () => EarshotNowPlaying.wipe(),
     encounters,
     inbox,
     settings: sqliteStore,

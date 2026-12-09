@@ -60,6 +60,12 @@ class MediaTracker private constructor(private val context: Context) {
 
   fun markAsked() = prefs.edit().putBoolean(KEY_ASKED, true).apply()
 
+  /** Delete my data: forget the allowlist and the access-asked flag. */
+  fun wipe() {
+    prefs.edit().clear().apply()
+    main.post { refresh() }
+  }
+
   fun allowed(): Set<String> = prefs.getStringSet(KEY_ALLOWED, emptySet())!!.toSet()
 
   fun setAllowed(packages: List<String>) {

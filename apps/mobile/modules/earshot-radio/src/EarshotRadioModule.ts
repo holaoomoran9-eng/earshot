@@ -79,6 +79,9 @@ declare class EarshotRadioNativeModule extends NativeModule<Events> {
   /** A local notification (reactions). Android posts it on its own channel. No push. */
   notify(channelName: string, title: string, body: string): void;
   requestNotifications(): Promise<'granted' | 'denied'>;
+  /** iPhone: a local notification at a device time (session end). No-op on Android. */
+  scheduleNotification(id: string, atMs: number, title: string, body: string): void;
+  cancelNotification(id: string): void;
   drainSightings(max: number): NativeSighting[];
   injectSighting(token: string, rssi: number): void;
   wipe(): void;

@@ -144,6 +144,9 @@ describe('Delete my data', () => {
         radio.tokens = [];
         radio.queue = [];
       },
+      wipeNowPlaying: () => {
+        wiped.push('nowPlaying');
+      },
       encounters,
       inbox,
       settings,
@@ -159,7 +162,7 @@ describe('Delete my data', () => {
     await deleteMyData(t.deps);
     expect(t.api.calls.map((c) => c.name)).toEqual(['deleteDevice']);
     expect(t.radio.getState().sharing).toBe(false);
-    expect(t.wiped).toEqual(['radio']);
+    expect(t.wiped).toEqual(['radio', 'nowPlaying']);
     expect(t.radio.tokens).toEqual([]);
     expect(t.radio.queue).toEqual([]);
     expect(t.encounters.rows.size).toBe(0);

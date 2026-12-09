@@ -1,7 +1,14 @@
 import type { ReactionKind } from '@earshot/protocol';
 import { Alert, Linking, Platform } from 'react-native';
 import { ensureRegistered } from '../api/device';
-import { goOnAir as startSession, nowPlaying, runTick, sharing, social } from '../sharing';
+import {
+  goOnAir as startSession,
+  nowPlaying,
+  runTick,
+  sharing,
+  social,
+  stopSharing,
+} from '../sharing';
 import { requestBluetoothPermissions } from '../sharing/permissions';
 import { MusicAccessError } from '../sharing/sharing';
 import { AlreadyReactedError } from '../social/social';
@@ -35,7 +42,7 @@ export const actions = {
       if ((await nowPlaying.getAccess()) !== 'granted') return;
       await startSession(hours);
     }),
-  stop: () => act(() => sharing.stop()),
+  stop: () => act(() => stopSharing()),
   pause: () => act(() => sharing.pause()),
   resume: () => act(() => sharing.resume()),
   retry: () => act(() => runTick()),

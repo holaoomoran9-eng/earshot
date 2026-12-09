@@ -9,6 +9,8 @@ export interface DeleteDeps {
   stopSharing(): Promise<void>;
   /** Native radio: forget the token table and the sightings queue. */
   wipeRadio(): void;
+  /** Native now-playing settings (Android allowlist, access-asked flag). */
+  wipeNowPlaying(): void;
   encounters: EncounterStore;
   inbox: InboxStore;
   /** Every key of the SQLite settings table. */
@@ -25,6 +27,7 @@ export async function deleteMyData(d: DeleteDeps): Promise<void> {
   await d.api.deleteDevice();
   await d.stopSharing();
   d.wipeRadio();
+  d.wipeNowPlaying();
   await d.encounters.clear();
   await d.inbox.clear();
   await d.settings.clear();

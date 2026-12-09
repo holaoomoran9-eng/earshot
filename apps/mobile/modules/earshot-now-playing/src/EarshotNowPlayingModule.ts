@@ -34,6 +34,8 @@ declare class EarshotNowPlayingNativeModule extends NativeModule<Events> {
   setAllowedApps(packages: string[]): void;
   /** Android only: which of these packages are installed. Empty on iPhone. */
   getInstalledApps(packages: string[]): string[];
+  /** Delete my data: forget the allowlist and the access-asked flag kept natively. */
+  wipe(): void;
 }
 
 export default requireNativeModule<EarshotNowPlayingNativeModule>('EarshotNowPlaying');

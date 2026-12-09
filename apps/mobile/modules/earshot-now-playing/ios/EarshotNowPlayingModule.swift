@@ -53,6 +53,8 @@ public class EarshotNowPlayingModule: Module {
     Function("getAllowedApps") { () -> [String] in [] }
     Function("setAllowedApps") { (_: [String]) in }
     Function("getInstalledApps") { (_: [String]) -> [String] in [] }
+    /// Nothing is stored natively on iPhone.
+    Function("wipe") {}
   }
 
   private func startObserving(_ player: MPMusicPlayerController) {

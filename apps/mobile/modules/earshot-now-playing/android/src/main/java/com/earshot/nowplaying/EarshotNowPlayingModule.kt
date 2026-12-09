@@ -48,6 +48,8 @@ class EarshotNowPlayingModule : Module() {
 
     Function("setAllowedApps") { packages: List<String> -> tracker.setAllowed(packages) }
 
+    Function("wipe") { tracker.wipe() }
+
     Function("getInstalledApps") { packages: List<String> ->
       packages.filter { isInstalled(it) }
     }

@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
 import { nowPlaying, purgeIfDue, radio, takeInSync } from '../src/sharing';
 import { useTicker } from '../src/sharing/useTicker';
+import { forgetOrphanSecret } from '../src/api/device';
 import { useApp } from '../src/state/appStore';
 import { refreshApp } from '../src/state/refresh';
 import { colors } from '../src/ui/theme';
@@ -33,6 +34,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     useApp.getState().set({ forceQuit: radio.consumeTerminatedWhileSharing() });
+    void forgetOrphanSecret();
     void purgeIfDue();
     const update = async () => {
       await refreshApp();

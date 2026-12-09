@@ -59,6 +59,11 @@ pnpm run check       # lint, format, types, all tests (protocol, backend on real
 pnpm run check:core  # the same without the Android part
 pnpm run check:ios   # on a Mac: Swift unit tests, iPhone simulator build, Info.plist check
 pnpm run sim         # two fake devices end to end against the running backend
+pnpm run loadtest    # resolve at 50 req/s for 60 s against a running backend (pnpm run dev);
+                     # prints p50/p95/p99. Options: --url --rps --duration --publishers --sightings
+pnpm run check:release  # production JS bundles without Diagnostics, Android release APK with
+                        # manifest and cleartext checks, iPhone Release Info.plist check
+                        # (--no-android-build, --no-ios-build to skip the native builds)
 ```
 
 `pnpm run check` must pass before every commit. The manifest and Info.plist checks fail if a
@@ -99,14 +104,26 @@ publish a test track; it is absent from release builds.
 | `CATALOG_MODE`      | `passthrough` (client text shown as is; refused when `NODE_ENV=production`) or `musicbrainz`      |
 | `MB_USER_AGENT`     | Required in `musicbrainz` mode, in the form `Earshot/<version> ( <contact> )` with a real contact |
 
-Device attestation on registration (Play Integrity, App Attest) is added in M6 behind a flag; its
-variables are listed in `apps/backend/src/config.ts` and `.env.example` once merged.
+Device attestation on registration (M6), off by default:
+
+| Variable                         | Meaning                                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `ATTESTATION_REQUIRED`           | `true` or `false` (default). When `true`, the server refuses to start without both verifiers below. |
+| `PLAY_INTEGRITY_PACKAGE_NAME`    | Android application id checked in Play Integrity verdicts                                           |
+| `PLAY_INTEGRITY_SERVICE_ACCOUNT` | Base64 of the Google service-account JSON key allowed to decode integrity tokens (a secret)         |
+| `APP_ATTEST_APP_ID`              | `<TeamID>.<bundle id>`                                                                              |
+| `APP_ATTEST_ENVIRONMENT`         | `production` (default) or `development`                                                             |
+
+Turn the flag on only once the app sends attestations: the app side (Play Integrity standard
+request, App Attest `generateKey` + `attestKey`) is not built yet.
 
 ### App (build time)
 
-| Variable          | Meaning                                                                                                                                                  |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EARSHOT_API_URL` | Backend base URL baked into the build. `http://<LAN address>:8080` for development builds; an `https://` URL for release builds, which allow HTTPS only. |
+| Variable                                                                                                                | Meaning                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EARSHOT_API_URL`                                                                                                       | Backend base URL baked into the build. `http://<LAN address>:8080` for development builds; an `https://` URL for release builds, which allow HTTPS only.                                                            |
+| `EARSHOT_RELEASE`                                                                                                       | `1` for release builds (set by the `preview` and `production` EAS profiles and by `check:release`): the app config refuses a non-https URL and strips every iOS ATS exception. Set it for local release builds too. |
+| `EARSHOT_UPLOAD_STORE_FILE`, `EARSHOT_UPLOAD_STORE_PASSWORD`, `EARSHOT_UPLOAD_KEY_ALIAS`, `EARSHOT_UPLOAD_KEY_PASSWORD` | Local Gradle release signing only. Without them a release build is signed with the debug key and cannot go to Google Play.                                                                                          |
 
 Never commit `.env` files or signing material; only `.env.example` is in the repository.
 
@@ -130,10 +147,9 @@ repository (SPEC §11).
 1. Build with `EARSHOT_API_URL=https://<api domain>`:
    - EAS: `cd apps/mobile && eas build --platform android --profile production` (an `.aab`);
      EAS can hold the upload key.
-   - Local: `pnpm exec expo prebuild --platform android --clean` in `apps/mobile`, then
-     `./gradlew :app:bundleRelease` in `apps/mobile/android`, with the release keystore path and
-     passwords supplied through environment variables or `~/.gradle/gradle.properties`, outside
-     the repository.
+   - Local: `EARSHOT_RELEASE=1 EARSHOT_API_URL=https://… pnpm exec expo prebuild --platform android --clean`
+     in `apps/mobile`, then `./gradlew :app:bundleRelease` in `apps/mobile/android` with the
+     `EARSHOT_UPLOAD_*` variables set (keystore stored outside the repository).
 2. Upload to the internal testing track in Play Console (`eas submit --platform android` or by
    hand), with the Data safety form, the `connectedDevice` declaration and the notification-access
    justification from [docs/PLAY_DATA_SAFETY.md](docs/PLAY_DATA_SAFETY.md).
@@ -143,7 +159,7 @@ repository (SPEC §11).
 1. Build with `EARSHOT_API_URL=https://<api domain>`:
    - EAS: `cd apps/mobile && eas build --platform ios --profile production`, with signing managed
      by EAS or your own certificates.
-   - Local: prebuild for iOS, open `apps/mobile/ios/*.xcworkspace` in Xcode, select the Release
+   - Local: `EARSHOT_RELEASE=1 EARSHOT_API_URL=https://… pnpm exec expo prebuild --platform ios --clean`, open `apps/mobile/ios/*.xcworkspace` in Xcode, select the Release
      configuration and your team, then Product → Archive.
 2. Upload to App Store Connect (`eas submit --platform ios` or Xcode Organizer) and add testers in
    TestFlight. Fill App Privacy from [docs/APP_STORE_PRIVACY.md](docs/APP_STORE_PRIVACY.md) and the

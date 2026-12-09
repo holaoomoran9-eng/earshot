@@ -80,6 +80,10 @@ class EarshotRadioModule : Module() {
       )
     }
 
+    /** iPhone only: Android shows the session in its ongoing notification instead. */
+    Function("scheduleNotification") { _: String, _: Double, _: String, _: String -> }
+    Function("cancelNotification") { _: String -> }
+
     /** Android asks POST_NOTIFICATIONS with the Nearby devices permission; this reports it. */
     AsyncFunction("requestNotifications") {
       val nm = context.getSystemService(android.app.NotificationManager::class.java)

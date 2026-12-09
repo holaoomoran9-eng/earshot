@@ -29,6 +29,8 @@ export const strings = {
     notificationPause: 'Pause',
     notificationResume: 'Resume',
     notificationPaused: 'Paused. Nothing is sent or received.',
+    sessionEndedTitle: 'Earshot is off air',
+    sessionEndedBody: 'Your sharing session ended. Nothing is sent or received now.',
   },
   tabs: {
     dial: 'DIAL',
