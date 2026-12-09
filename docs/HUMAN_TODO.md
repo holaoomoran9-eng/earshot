@@ -66,5 +66,5 @@ to SPEC behaviour. The agent will not build them until the owner decides each on
 - [ ] Run part 1 of `docs/TEST_PHONE_MATRIX.md` (setup steps at the top) and send the filled tables.
       Needs at least one Android phone (Android 12+) and one iPhone; rows 1 and 5–7 need two of the
       same platform.
-- [ ] Gate decision after reading the results, above all the locked-iPhone rows: continue, change
-      what the product promises on iPhone, or stop.
+- [x] Gate decision: owner reported the tests passed and chose to continue (2026-12-09).
+- [ ] Paste the filled part 1 tables into `docs/progress/M2.md` for the record.
