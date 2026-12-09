@@ -59,18 +59,18 @@ export function Icon({
     <Svg width={s} height={s} viewBox="0 0 24 24" fill="none" accessible={false}>
       {icons[name]!.map((shape, i) => {
         const common = {
-          key: i,
           stroke: color,
           strokeWidth: size.iconStroke,
           strokeLinecap: 'round' as const,
           strokeLinejoin: 'round' as const,
           fill: 'none',
         };
-        if (shape.type === 'path') return <Path {...common} d={shape.d} />;
+        if (shape.type === 'path') return <Path key={i} {...common} d={shape.d} />;
         if (shape.type === 'circle')
-          return <Circle {...common} cx={shape.cx} cy={shape.cy} r={shape.r} />;
+          return <Circle key={i} {...common} cx={shape.cx} cy={shape.cy} r={shape.r} />;
         return (
           <Rect
+            key={i}
             {...common}
             x={shape.x}
             y={shape.y}
