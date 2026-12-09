@@ -327,6 +327,16 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15))
 
+  tools/ble-peer:
+    dependencies:
+      '@earshot/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+    devDependencies:
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+
 packages:
 
   2g@1.0.1:

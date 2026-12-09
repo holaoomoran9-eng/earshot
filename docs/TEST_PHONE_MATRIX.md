@@ -28,6 +28,34 @@ Between rows, tap **Reset device (new tokens)** on both phones, then **Start sha
 **Publish test track** again. A phone resolves each token only once and tokens change only every
 15 minutes, so without the reset a repeated row would find nothing new.
 
+## Testing with one phone: the Mac as a peer
+
+Without a second phone, the Mac can stand in for one: `tools/ble-peer` runs the app's own
+`Sharing`/`tick()` and API client against the Mac's Bluetooth radio.
+
+1. Backend running (`pnpm run dev`).
+2. In a second terminal: `pnpm --filter @earshot/ble-peer start`. The first run builds the Swift part
+   and macOS asks to allow Bluetooth. It registers a fresh device each run (new tokens), shares the
+   test track "Diagnostics (mac)", and prints a timestamped line for every token it sees and every
+   `CAUGHT` track. Ctrl+C stops it and deletes its device.
+3. Set up the iPhone as above and place it near the Mac.
+
+What the Mac can stand in for: an iPhone with Earshot **open** (it is always awake, and like iOS it
+cannot put the token in its broadcast, so every exchange uses the connection path). It cannot stand
+in for a locked phone or for an Android phone.
+
+With one iPhone and the Mac, run these instead of rows 2–7 and record them as rows M1–M4:
+
+| #   | iPhone state                      | iPhone finds Mac (time) | Mac finds iPhone (time) | Notes                                        |
+| --- | --------------------------------- | ----------------------- | ----------------------- | -------------------------------------------- |
+| M1  | open                              |                         |                         | target < 30 s (same as row 5)                |
+| M2  | background (another app in front) |                         |                         |                                              |
+| M3  | locked                            |                         |                         |                                              |
+| M4  | locked, then unlocked after 5 min |                         |                         | does the iPhone's catch appear while locked? |
+
+Steps 8, 9 (iPhone only), 10 and 12 work with the Mac too. Restart the peer between rows to get new
+tokens, and tap **Reset device** on the iPhone.
+
 ## Part 1 (Milestone 2)
 
 For each row: both phones sharing with the test track published, 5 m apart. Start a stopwatch when
