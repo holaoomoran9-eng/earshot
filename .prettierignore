@@ -1,0 +1,9 @@
+docs/SPEC.md
+pnpm-lock.yaml
+apps/backend/openapi.json
+apps/backend/drizzle/meta/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/.expo/
+**/.build/
+apps/mobile/modules/*/android/build/

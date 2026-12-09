@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: earshot
+      POSTGRES_PASSWORD: earshot
+      POSTGRES_DB: earshot
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./scripts/db-init.sql:/docker-entrypoint-initdb.d/db-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U earshot -d earshot']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

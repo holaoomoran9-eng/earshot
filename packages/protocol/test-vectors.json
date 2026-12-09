@@ -1,0 +1,41 @@
+{
+  "description": "Earshot BLE payload test vectors (SPEC \u00a75). Hex strings; UUIDs little-endian inside AD structures.",
+  "serviceUuid": "8c0ac845-8bb0-42b8-bb79-6987e885eba6",
+  "androidAdvertisingData": "0201061107a6eb85e8876979bbb842b08b45c80a8c",
+  "payloads": [
+    {
+      "token": "00000000000000000000",
+      "payload": "0100000000000000000000",
+      "androidScanResponse": "1c21a6eb85e8876979bbb842b08b45c80a8c0100000000000000000000"
+    },
+    {
+      "token": "0123456789abcdef0123",
+      "payload": "010123456789abcdef0123",
+      "androidScanResponse": "1c21a6eb85e8876979bbb842b08b45c80a8c010123456789abcdef0123"
+    },
+    {
+      "token": "ffffffffffffffffffff",
+      "payload": "01ffffffffffffffffffff",
+      "androidScanResponse": "1c21a6eb85e8876979bbb842b08b45c80a8c01ffffffffffffffffffff"
+    },
+    {
+      "token": "9f86d081884c7d659a2f",
+      "payload": "019f86d081884c7d659a2f",
+      "androidScanResponse": "1c21a6eb85e8876979bbb842b08b45c80a8c019f86d081884c7d659a2f"
+    }
+  ],
+  "invalid": [
+    {
+      "bytes": "020123456789abcdef0123",
+      "reason": "unknown version"
+    },
+    {
+      "bytes": "010123456789abcdef01",
+      "reason": "too short"
+    },
+    {
+      "bytes": "010123456789abcdef012300",
+      "reason": "too long"
+    }
+  ]
+}

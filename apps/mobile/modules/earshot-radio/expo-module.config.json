@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": {
+    "modules": ["EarshotRadioModule"]
+  },
+  "android": {
+    "modules": ["com.earshot.radio.EarshotRadioModule"]
+  }
+}
