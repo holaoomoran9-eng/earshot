@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
-import { DiagnosticsView } from '../src/ui/DiagnosticsView';
-import { strings } from '../src/ui/strings';
+import { DiagnosticsView } from '../src/diagnostics/DiagnosticsView';
+import { diagnosticsStrings } from '../src/diagnostics/strings';
 
 describe('DiagnosticsView', () => {
   it('shows the ping answer of both native modules', async () => {
@@ -25,6 +25,6 @@ describe('DiagnosticsView', () => {
         nowPlaying={{ ping: () => 'ok' }}
       />,
     );
-    expect(screen.getByText(`${strings.diagnostics.unavailable}: missing`)).toBeTruthy();
+    expect(screen.getByText(`${diagnosticsStrings.unavailable}: missing`)).toBeTruthy();
   });
 });

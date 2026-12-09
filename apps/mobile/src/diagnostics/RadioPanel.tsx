@@ -8,9 +8,7 @@ import type { NativeRadioState } from '../sharing/ports';
 import { requestBluetoothPermissions } from '../sharing/permissions';
 import type { Encounter } from '../db/encounters';
 import type { SharingState } from '../sharing/sharing';
-import { strings } from './strings';
-
-const s = strings.diagnostics;
+import { diagnosticsStrings as s } from './strings';
 
 function randomToken(): string {
   return Array.from({ length: 20 }, () => Math.floor(Math.random() * 16).toString(16)).join('');

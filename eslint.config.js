@@ -31,8 +31,12 @@ export default tseslint.config(
     },
   },
   {
-    // Expo config plugins are loaded by Node as CommonJS.
-    files: ['apps/mobile/plugins/**/*.js'],
+    // Expo config plugins and the Metro config are CommonJS.
+    files: [
+      'apps/mobile/plugins/**/*.js',
+      'apps/mobile/metro/**/*.js',
+      'apps/mobile/metro.config.js',
+    ],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
