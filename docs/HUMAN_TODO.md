@@ -57,7 +57,9 @@ request then takes about a minute) and the purge job pauses while it sleeps.
       linked with `neon init` on 2026-12-11. Local credentials are in `.env.local` (ignored by git).
       For Render, use the **direct** connection string: `DATABASE_URL_UNPOOLED` in `.env.local`, or
       **Connect** in the Neon console with "Connection pooling" off.
-- [ ] **Render**: sign up at https://render.com with the GitHub account that owns the repository,
+- [x] **Render**: done on 2026-12-11. Blueprint `earshot`, service `earshot-backend`, branch
+      `deploy-render`, live at https://earshot-backend-1eoh.onrender.com (health, registration,
+      tokens, now-playing, 401 without auth and device deletion checked). Original step: sign up at https://render.com with the GitHub account that owns the repository,
       then **New → Blueprint**, pick this repository and branch, and paste the Neon string when
       asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
       Expected: the deploy log shows "Migrations applied." and the service turns "Live";
