@@ -1,18 +1,32 @@
 /**
- * How track text becomes shareable (SPEC §7, catalogue modes). M1 ships passthrough only;
- * the MusicBrainz implementation arrives in M5 behind the same interface.
+ * How track text becomes shareable (SPEC §7, catalogue modes). `passthrough` uses the cleaned
+ * client text; `musicbrainz` (`MusicBrainzCatalog` in `musicbrainzCatalog.ts`) shows only
+ * catalogue text to other users.
  */
 export type MatchStatus = 'pending' | 'matched' | 'unmatched' | 'passthrough';
+
+export type NotSharedReason = 'not_in_catalogue' | 'catalogue_busy';
 
 export interface CatalogDecision {
   matchStatus: MatchStatus;
   catalogTrackId: string | null;
-  reason?: 'not_in_catalogue' | 'catalogue_busy';
+  reason?: NotSharedReason;
+}
+
+/** What a lookup needs: the key, and the cleaned client text to search with. */
+export interface CatalogRequest {
+  normKey: string;
+  artist: string;
+  title: string;
 }
 
 export interface Catalog {
   readonly mode: 'passthrough' | 'musicbrainz';
-  classify(normKey: string): Promise<CatalogDecision>;
+  classify(request: CatalogRequest): Promise<CatalogDecision>;
+  /** Starts background work, if any. Called once when the server is ready. */
+  start?(): Promise<void>;
+  /** Stops background work. Called when the server closes. */
+  stop?(): void;
 }
 
 export class PassthroughCatalog implements Catalog {

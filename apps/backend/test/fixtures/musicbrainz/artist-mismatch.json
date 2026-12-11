@@ -1,0 +1,60 @@
+{
+  "created": "2026-12-09T12:00:02.311Z",
+  "count": 57,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "4b1c3d5e-8f0a-4b2c-a4d6-7f9b1d3e5ac1",
+      "score": 100,
+      "title": "Teardrop",
+      "length": 268000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Newton Faulkner",
+          "artist": {
+            "id": "5c2d4e6f-9a1b-4c3d-b5e7-8a0c2e4f6bd1",
+            "name": "Newton Faulkner",
+            "sort-name": "Faulkner, Newton"
+          }
+        }
+      ],
+      "first-release-date": "2007-07-30",
+      "releases": [
+        {
+          "id": "6d3e5f7a-0b2c-4d4e-a6f8-9b1d3f5a7ce1",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Hand Built by Robots",
+          "status": "Official",
+          "release-group": {
+            "id": "7e4f6a8b-1c3d-4e5f-b7a9-0c2e4a6b8df1",
+            "primary-type": "Album"
+          },
+          "date": "2007-07-30",
+          "country": "GB",
+          "track-count": 16,
+          "media": []
+        }
+      ]
+    },
+    {
+      "id": "8f4a5a76-2f4c-4f4e-9c3e-5b7b0a3d1c01",
+      "score": 97,
+      "title": "Teardrop",
+      "length": 330773,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Massive Attack",
+          "artist": {
+            "id": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+            "name": "Massive Attack",
+            "sort-name": "Massive Attack"
+          }
+        }
+      ],
+      "releases": []
+    }
+  ]
+}

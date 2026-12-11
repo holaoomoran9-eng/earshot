@@ -1,2 +1,17 @@
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!--
+      Exists only to unlock media-session access (SPEC §6). Its notification callbacks are empty:
+      Earshot never reads notification content.
+    -->
+    <service
+      android:name="com.earshot.nowplaying.EarshotNotificationListener"
+      android:exported="true"
+      android:label="Earshot"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+  </application>
 </manifest>

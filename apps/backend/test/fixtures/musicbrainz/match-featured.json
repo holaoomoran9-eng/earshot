@@ -1,0 +1,75 @@
+{
+  "created": "2026-12-09T12:00:03.950Z",
+  "count": 412,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "8f5a7b9c-2d4e-4f6a-a8b0-1d3f5b7c9e02",
+      "score": 100,
+      "title": "Get Lucky",
+      "length": 369000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Daft Punk",
+          "joinphrase": " feat. ",
+          "artist": {
+            "id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+            "name": "Daft Punk",
+            "sort-name": "Daft Punk"
+          }
+        },
+        {
+          "name": "Pharrell Williams",
+          "joinphrase": " & ",
+          "artist": {
+            "id": "9a6b8c0d-3e5f-4a7b-89c1-2e4a6c8d0f12",
+            "name": "Pharrell Williams",
+            "sort-name": "Williams, Pharrell"
+          }
+        },
+        {
+          "name": "Nile Rodgers",
+          "artist": {
+            "id": "0b7c9d1e-4f6a-4b8c-a0d2-3f5b7d9e1a22",
+            "name": "Nile Rodgers",
+            "sort-name": "Rodgers, Nile"
+          }
+        }
+      ],
+      "first-release-date": "2013-05-17",
+      "releases": [
+        {
+          "id": "1c8d0e2f-5a7b-4c9d-b1e3-4a6c8e0f2b32",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "NOW That’s What I Call Music! 85",
+          "status": "Official",
+          "release-group": {
+            "id": "2d9e1f3a-6b8c-4d0e-a2f4-5b7d9f1a3c42",
+            "primary-type": "Album",
+            "secondary-types": ["Compilation"]
+          },
+          "date": "2013-07-22",
+          "track-count": 44,
+          "media": []
+        },
+        {
+          "id": "3e0f2a4b-7c9d-4e1f-b3a5-6c8e0a2b4d52",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Random Access Memories",
+          "status": "Official",
+          "release-group": {
+            "id": "4f1a3b5c-8d0e-4f2a-84b6-7d9f1b3c5e62",
+            "primary-type": "Album"
+          },
+          "date": "2013-05-17",
+          "country": "XW",
+          "track-count": 13,
+          "media": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "created": "2026-12-09T12:00:04.208Z",
+  "count": 96,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "5a2b4c6d-9e1f-4a3b-95c7-8e0a2c4d6f72",
+      "score": 100,
+      "title": "Lemon",
+      "length": 255000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "米津玄師",
+          "artist": {
+            "id": "6b3c5d7e-0f2a-4b4c-a6d8-9f1b3d5e7a82",
+            "name": "米津玄師",
+            "sort-name": "Yonezu, Kenshi",
+            "aliases": [
+              {
+                "sort-name": "Yonezu, Kenshi",
+                "name": "Kenshi Yonezu",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true
+              },
+              {
+                "sort-name": "ハチ",
+                "name": "ハチ",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2018-03-14",
+      "releases": [
+        {
+          "id": "7c4d6e8f-1a3b-4c5d-b7e9-0a2c4e6f8b92",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Lemon",
+          "status": "Official",
+          "release-group": {
+            "id": "8d5e7f9a-2b4c-4d6e-a8f0-1b3d5f7a9ca2",
+            "primary-type": "Single"
+          },
+          "date": "2018-03-14",
+          "country": "JP",
+          "track-count": 3,
+          "media": []
+        }
+      ]
+    }
+  ]
+}

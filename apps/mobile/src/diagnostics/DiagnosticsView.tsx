@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { safePing } from '../diagnostics';
+import { StyleSheet, Text, View } from 'react-native';
+import { safePing } from './safePing';
 import type { Pingable } from '../native';
-import { strings } from './strings';
+import { diagnosticsStrings as s } from './strings';
 
 interface Props {
   radio: Pingable;
@@ -12,13 +12,13 @@ interface Props {
 export function DiagnosticsView({ radio, nowPlaying }: Props) {
   const rows = useMemo(
     () => [
-      { label: strings.diagnostics.radio, result: safePing(radio) },
-      { label: strings.diagnostics.nowPlaying, result: safePing(nowPlaying) },
+      { label: s.radio, result: safePing(radio) },
+      { label: s.nowPlaying, result: safePing(nowPlaying) },
     ],
     [radio, nowPlaying],
   );
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       {rows.map((r) => (
         <View
           key={r.label}
@@ -28,16 +28,16 @@ export function DiagnosticsView({ radio, nowPlaying }: Props) {
         >
           <Text style={styles.label}>{r.label}</Text>
           <Text testID={`ping-${r.label}`}>
-            {r.result.ok ? r.result.value : `${strings.diagnostics.unavailable}: ${r.result.value}`}
+            {r.result.ok ? r.result.value : `${s.unavailable}: ${r.result.value}`}
           </Text>
         </View>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
+  container: { gap: 12 },
   row: { gap: 4 },
   label: { fontWeight: '600' },
 });

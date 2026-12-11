@@ -190,6 +190,32 @@
                   "ageConfirmed": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "attestation": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "play_integrity",
+                          "app_attest"
+                        ]
+                      },
+                      "token": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 16384
+                      },
+                      "keyId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "token"
+                    ]
                   }
                 },
                 "required": [

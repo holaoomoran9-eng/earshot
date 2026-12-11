@@ -3,14 +3,31 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "environment": "development"
     },
     "preview": {
       "distribution": "internal",
-      "env": { "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com" }
+      "environment": "preview",
+      "env": {
+        "EARSHOT_RELEASE": "1",
+        "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com"
+      },
+      "android": { "buildType": "apk" }
     },
     "production": {
-      "env": { "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com" }
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "EARSHOT_RELEASE": "1",
+        "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com"
+      },
+      "android": { "buildType": "app-bundle" }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": { "track": "internal", "releaseStatus": "draft" }
     }
   }
 }

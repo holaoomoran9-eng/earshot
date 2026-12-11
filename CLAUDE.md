@@ -1,6 +1,7 @@
 # Earshot
 
 Read docs/SPEC.md before any work. It is the source of truth.
+Read docs/design/DESIGN.md before building any screen: the spec decides behaviour, the design decides appearance.
 
 - Work one milestone at a time (SPEC section 12). Record progress in docs/progress/.
 - `pnpm run check` must pass before every commit.

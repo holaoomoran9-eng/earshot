@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome: what strangers get</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F2F3EE}a:hover{color:#D5FF40}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0D0E11; color: #F2F3EE; font-family: 'Bricolage Grotesque', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 16px 20px 0">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF4B2B"></span>earshot</div>
+<div style="font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #A3A7B0">1 / 4</div>
+</div>
+
+<div style="padding: 24px 20px 0">
+<h1 style="margin: 0; font-size: 40px; line-height: 1.02; font-weight: 800; letter-spacing: -0.02em">People near you<br>hear your song.<br><span style="color: #D5FF40">Never you.</span></h1>
+</div>
+
+<div style="padding: 24px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="padding: 14px; border-radius: 16px; background: #16181D; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #D5FF40">THEY GET</div>
+<div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 8px; background: #D5FF40; position: relative; overflow: hidden"><div style="position: absolute; left: 14px; top: 32px; width: 44px; height: 44px; border-radius: 50%; background: #0D0E11"></div></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 17px; font-weight: 700; line-height: 1.2">Kite Season</div>
+<div style="font-size: 14px; color: #A3A7B0">Halden</div>
+</div>
+<div style="font-family: 'DM Mono', monospace; font-size: 11px; color: #A3A7B0">CAUGHT 08:42</div>
+</div>
+<div style="padding: 14px; border-radius: 16px; border: 1.5px dashed #4A4E59; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #FF4B2B">THEY NEVER GET</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #A3A7B0">
+<div style="text-decoration: line-through">Your name</div>
+<div style="text-decoration: line-through">Your phone</div>
+<div style="text-decoration: line-through">Where you are</div>
+<div style="text-decoration: line-through">How close you were</div>
+<div style="text-decoration: line-through">Your other songs</div>
+</div>
+</div>
+</div>
+
+<div style="margin: 16px 20px 0; padding: 14px; border: 1.5px solid #D5FF40; border-radius: 16px; display: flex; gap: 12px; align-items: flex-start">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D5FF40" stroke-width="1.8" stroke-linecap="round" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg>
+<div style="font-size: 15px; line-height: 1.4">The honest part: someone standing right next to you may still guess it is you. That is the deal.</div>
+</div>
+
+<div style="margin-top: auto; padding: 0 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<a href="Silence.dc.html" style="height: 56px; border-radius: 14px; background: #D5FF40; color: #0D0E11; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; text-decoration: none">Sounds fair</a>
+<a href="#" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Not for me</a>
+<div style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #A3A7B0; text-align: center">NO ACCOUNT · NO LOCATION · NO CHAT</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

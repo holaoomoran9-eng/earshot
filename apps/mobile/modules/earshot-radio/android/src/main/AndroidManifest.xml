@@ -1,2 +1,13 @@
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Sharing session: started only from a user action, never at boot (SPEC §9). -->
+    <service
+      android:name="com.earshot.radio.RadioService"
+      android:exported="false"
+      android:foregroundServiceType="connectedDevice" />
+    <!-- Runs tick() through Headless JS while the screen is off. -->
+    <service
+      android:name="com.earshot.radio.EarshotTickService"
+      android:exported="false" />
+  </application>
 </manifest>

@@ -24,6 +24,8 @@ export interface ResolveKeys {
   dedupeKey: Buffer;
 }
 
+export type CatalogMode = 'passthrough' | 'musicbrainz';
+
 const TOLERANCE_MS = CLOCK_TOLERANCE_SECONDS * 1000;
 const WINDOW_MS = RESOLVE_WINDOW_SECONDS * 1000;
 
@@ -51,6 +53,7 @@ export async function resolveOne(
   observer: string,
   sighting: { token: string; seenAt: string },
   now: Date,
+  mode: CatalogMode = 'passthrough',
 ): Promise<ResolveResult> {
   const seenAt = new Date(sighting.seenAt);
 
@@ -124,8 +127,12 @@ export async function resolveOne(
   // 5. Catalogue lookup still running.
   if (play.matchStatus === 'pending') return { status: 'pending' };
 
-  // 6. Not in the catalogue.
-  if (play.matchStatus === 'unmatched') {
+  // 6. Not in the catalogue. In musicbrainz mode a play published in passthrough mode (before a
+  // mode change) counts as not in the catalogue: only catalogue text is ever shown.
+  if (
+    play.matchStatus === 'unmatched' ||
+    (mode === 'musicbrainz' && play.matchStatus !== 'matched')
+  ) {
     return (await recordFinal()) ? { status: 'none' } : { status: 'duplicate' };
   }
 

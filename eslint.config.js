@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/node_modules/**',
+      '.claude/worktrees/**',
       '**/dist/**',
       '**/coverage/**',
       'apps/mobile/android/**',
@@ -13,6 +14,7 @@ export default tseslint.config(
       'apps/mobile/.expo/**',
       'apps/mobile/expo-env.d.ts',
       'apps/backend/drizzle/**',
+      'docs/design/**',
       '**/build/**',
       '**/.build/**',
     ],
@@ -29,8 +31,12 @@ export default tseslint.config(
     },
   },
   {
-    // Expo config plugins are loaded by Node as CommonJS.
-    files: ['apps/mobile/plugins/**/*.js'],
+    // Expo config plugins and the Metro config are CommonJS.
+    files: [
+      'apps/mobile/plugins/**/*.js',
+      'apps/mobile/metro/**/*.js',
+      'apps/mobile/metro.config.js',
+    ],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

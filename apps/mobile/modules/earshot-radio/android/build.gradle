@@ -15,8 +15,16 @@ android {
   lintOptions {
     abortOnError false
   }
+  testOptions {
+    unitTests.all {
+      // Shared protocol test vectors, so Kotlin and TypeScript agree on the bytes.
+      systemProperty 'earshot.vectors', file('../../../../../packages/protocol/test-vectors.json').absolutePath
+    }
+  }
 }
 
 dependencies {
+  // Headless JS (HeadlessJsTaskService) for tick() while the screen is off.
+  implementation 'com.facebook.react:react-android'
   testImplementation 'junit:junit:4.13.2'
 }

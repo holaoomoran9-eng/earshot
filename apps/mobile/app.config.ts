@@ -15,6 +15,23 @@ const BLOCKED_PERMISSIONS = [
   'android.permission.USE_FINGERPRINT',
 ];
 
+// Development builds talk to a local backend over HTTP on the LAN; release builds use HTTPS only
+// (SPEC §9). Set EARSHOT_API_URL to the Mac's LAN address when building for a phone.
+//
+// Release mode: EARSHOT_RELEASE=1, set by the `preview` and `production` profiles in eas.json and
+// by `pnpm run check:release`; set it yourself for a local store build. In release mode the config
+// refuses to load unless EARSHOT_API_URL is an https:// URL, and withReleaseBuild removes the
+// iPhone App Transport Security exceptions. Android release builds never allow cleartext HTTP.
+const release = process.env.EARSHOT_RELEASE === '1';
+const apiUrl = process.env.EARSHOT_API_URL ?? (release ? '' : 'http://localhost:8080');
+if (release && !/^https:\/\/[^/\s]+/.test(apiUrl)) {
+  throw new Error(
+    `EARSHOT_RELEASE=1 needs EARSHOT_API_URL to be an https:// URL (got "${apiUrl}"). ` +
+      'Release builds allow HTTPS only (SPEC §9).',
+  );
+}
+const devHttp = !release && apiUrl.startsWith('http://');
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Earshot',
@@ -35,6 +52,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       NSAppleMusicUsageDescription:
         'Earshot reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
       UIBackgroundModes: ['bluetooth-central', 'bluetooth-peripheral'],
+      ...(devHttp ? { NSAppTransportSecurity: { NSAllowsLocalNetworking: true } } : {}),
     },
   },
   android: {
@@ -47,7 +65,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     blockedPermissions: BLOCKED_PERMISSIONS,
   },
   plugins: [
-    // Listed first: Expo applies Info.plist mods in reverse order, so this runs last.
+    // Listed first: Expo applies Info.plist mods in reverse order, so these run last.
+    ['./plugins/withReleaseBuild', { release }],
     './plugins/withoutBiometrics',
     'expo-router',
     'expo-status-bar',
@@ -66,6 +85,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     // Development builds talk to a local backend on the LAN; release builds use HTTPS (SPEC §9).
     // EAS `preview` and `production` set EARSHOT_API_URL to the Render test backend (eas.json).
-    apiUrl: process.env.EARSHOT_API_URL ?? 'http://localhost:8080',
+    apiUrl,
+    // Expo project @holaaomoran/earshot, used by EAS Build.
+    eas: { projectId: '75ea936e-4897-4101-8bc4-426a4263b112' },
   },
+  owner: 'holaaomoran',
 });

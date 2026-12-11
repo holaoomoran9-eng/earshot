@@ -17,10 +17,12 @@
     "check:core": "pnpm run lint && pnpm run format:check && pnpm -r typecheck && pnpm -r test && node --test scripts/test/",
     "check:android": "node scripts/check-android.mjs",
     "check:ios": "node scripts/check-ios.mjs",
+    "check:release": "node scripts/check-release.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sim": "pnpm --filter @earshot/backend sim",
+    "loadtest": "pnpm --filter @earshot/backend loadtest",
     "android": "pnpm --filter @earshot/mobile android",
     "ios": "pnpm --filter @earshot/mobile ios"
   },
