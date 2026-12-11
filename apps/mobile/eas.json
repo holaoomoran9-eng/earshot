@@ -9,13 +9,19 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "env": { "EARSHOT_RELEASE": "1" },
+      "env": {
+        "EARSHOT_RELEASE": "1",
+        "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com"
+      },
       "android": { "buildType": "apk" }
     },
     "production": {
       "environment": "production",
       "autoIncrement": true,
-      "env": { "EARSHOT_RELEASE": "1" },
+      "env": {
+        "EARSHOT_RELEASE": "1",
+        "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com"
+      },
       "android": { "buildType": "app-bundle" }
     }
   },

@@ -124,8 +124,8 @@ Release builds (from `docs/progress/M6-release.md`):
 
 - [ ] Create the Expo/EAS account and run `eas init` in `apps/mobile`; commit the `projectId` it
       writes (not a secret).
-- [ ] Set `EARSHOT_API_URL` (https) in the EAS `preview` and `production` environments once the
-      backend is hosted (`eas env:create --name EARSHOT_API_URL --environment production`).
+- [x] Set `EARSHOT_API_URL` (https) for the EAS `preview` and `production` builds: set in
+      `eas.json` to the Render test backend (2026-12-11). Change it when production hosting exists.
 - [ ] Android signing: let EAS create the upload key on the first production build, or create one
       with `keytool` outside the repository and use the `EARSHOT_UPLOAD_*` variables. Enrol in
       Play App Signing.
@@ -166,3 +166,23 @@ Privacy and stores (from `docs/progress/M6-docs.md`):
       that phones load covers from the Cover Art Archive directly (it sees their IP address).
 - [ ] Before filling Play Console, check the permission list of the **release** merged manifest
       (`pnpm run check:release` prints it; 10 permissions, no location, at the last run).
+
+## Test backend on Render + Neon
+
+Google Cloud was dropped: its billing account was closed and "not in good standing". The test
+backend runs instead on Render (free Docker web service, Frankfurt) with PostgreSQL on Neon (free,
+Frankfurt). It runs with `NODE_ENV=development` and `CATALOG_MODE=passthrough`, so it is a test
+server, not production. The free Render service sleeps after 15 minutes without traffic (first
+request then takes about a minute) and the purge job pauses while it sleeps.
+
+- [x] **Neon**: project `Earshot` (`wispy-math-29602120`, AWS Europe (Frankfurt), PostgreSQL 18),
+      linked with `neon init` on 2026-12-11. Local credentials are in `.env.local` (ignored by git).
+      For Render, use the **direct** connection string: `DATABASE_URL_UNPOOLED` in `.env.local`, or
+      **Connect** in the Neon console with "Connection pooling" off.
+- [x] **Render**: done on 2026-12-11. Blueprint `earshot`, service `earshot-backend`, branch
+      `deploy-render`, live at https://earshot-backend-1eoh.onrender.com (health, registration,
+      tokens, now-playing, 401 without auth and device deletion checked). Original step: sign up at https://render.com with the GitHub account that owns the repository,
+      then **New → Blueprint**, pick this repository and branch, and paste the Neon string when
+      asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
+      Expected: the deploy log shows "Migrations applied." and the service turns "Live";
+      `curl https://<service>.onrender.com/v1/health` returns `{"status":"ok"}`.
