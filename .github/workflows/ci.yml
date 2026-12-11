@@ -9,19 +9,40 @@ on:
       - '**/*.md'
       - 'docs/**'
       - 'LICENSE'
+  # Pull requests always start the workflow so the required checks report; the changes job
+  # skips every job when only docs changed (a skipped job counts as passed).
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: changes (skip docs-only pull requests)
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            docs_only='^([^/]+/)*[^/]*\.md$|^docs/|^LICENSE$'
+            git diff --name-only "$BASE" HEAD | grep -qvE "$docs_only" || code=false
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   core:
     name: core (protocol, backend, app)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -63,6 +84,8 @@ jobs:
 
   android:
     name: android (prebuild, native tests, debug build, manifest check)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     env:
       # One ABI is enough to prove the build; all four exhaust the runner's disk.
@@ -95,6 +118,8 @@ jobs:
 
   ios:
     name: ios (Swift tests, simulator build, Info.plist check)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
