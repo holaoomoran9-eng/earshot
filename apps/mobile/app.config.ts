@@ -65,6 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: { typedRoutes: true },
   extra: {
     // Development builds talk to a local backend on the LAN; release builds use HTTPS (SPEC §9).
+    // EAS `preview` and `production` set EARSHOT_API_URL to the Render test backend (eas.json).
     apiUrl: process.env.EARSHOT_API_URL ?? 'http://localhost:8080',
   },
 });
