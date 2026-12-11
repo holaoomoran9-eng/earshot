@@ -1,8 +1,19 @@
 name: CI
 
 on:
+  # Pull requests are checked by the pull_request event; pushes are checked only on main,
+  # so a push to a PR branch does not run CI twice.
   push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
 
 concurrency:
   group: ci-${{ github.ref }}
