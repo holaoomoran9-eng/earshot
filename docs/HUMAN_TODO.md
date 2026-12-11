@@ -53,8 +53,10 @@ Frankfurt). It runs with `NODE_ENV=development` and `CATALOG_MODE=passthrough`, 
 server, not production. The free Render service sleeps after 15 minutes without traffic (first
 request then takes about a minute) and the purge job pauses while it sleeps.
 
-- [ ] **Neon**: sign up at https://neon.com, create a project in **AWS Europe (Frankfurt)**, and
-      copy the **direct** (non-pooled) connection string, which ends with `?sslmode=require`.
+- [x] **Neon**: project `Earshot` (`wispy-math-29602120`, AWS Europe (Frankfurt), PostgreSQL 18),
+      linked with `neon init` on 2026-12-11. Local credentials are in `.env.local` (ignored by git).
+      For Render, use the **direct** connection string: `DATABASE_URL_UNPOOLED` in `.env.local`, or
+      **Connect** in the Neon console with "Connection pooling" off.
 - [ ] **Render**: sign up at https://render.com with the GitHub account that owns the repository,
       then **New → Blueprint**, pick this repository and branch, and paste the Neon string when
       asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
