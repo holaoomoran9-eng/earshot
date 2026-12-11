@@ -44,3 +44,23 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 - [ ] **CI `ios` job**: GitHub cancelled it twice because no macOS runner was assigned. Re-run it
       (`gh run rerun <id> --failed`) and, if it keeps failing, check the account's macOS minutes.
       Private repositories use macOS minutes at a 10× rate on the free plan.
+
+## Test backend on Render + Neon
+
+Google Cloud was dropped: its billing account was closed and "not in good standing". The test
+backend runs instead on Render (free Docker web service, Frankfurt) with PostgreSQL on Neon (free,
+Frankfurt). It runs with `NODE_ENV=development` and `CATALOG_MODE=passthrough`, so it is a test
+server, not production. The free Render service sleeps after 15 minutes without traffic (first
+request then takes about a minute) and the purge job pauses while it sleeps.
+
+- [x] **Neon**: project `Earshot` (`wispy-math-29602120`, AWS Europe (Frankfurt), PostgreSQL 18),
+      linked with `neon init` on 2026-12-11. Local credentials are in `.env.local` (ignored by git).
+      For Render, use the **direct** connection string: `DATABASE_URL_UNPOOLED` in `.env.local`, or
+      **Connect** in the Neon console with "Connection pooling" off.
+- [x] **Render**: done on 2026-12-11. Blueprint `earshot`, service `earshot-backend`, branch
+      `deploy-render`, live at https://earshot-backend-1eoh.onrender.com (health, registration,
+      tokens, now-playing, 401 without auth and device deletion checked). Original step: sign up at https://render.com with the GitHub account that owns the repository,
+      then **New → Blueprint**, pick this repository and branch, and paste the Neon string when
+      asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
+      Expected: the deploy log shows "Migrations applied." and the service turns "Live";
+      `curl https://<service>.onrender.com/v1/health` returns `{"status":"ok"}`.

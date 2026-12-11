@@ -5,7 +5,12 @@
       "developmentClient": true,
       "distribution": "internal"
     },
-    "preview": { "distribution": "internal" },
-    "production": {}
+    "preview": {
+      "distribution": "internal",
+      "env": { "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com" }
+    },
+    "production": {
+      "env": { "EARSHOT_API_URL": "https://earshot-backend-1eoh.onrender.com" }
+    }
   }
 }
