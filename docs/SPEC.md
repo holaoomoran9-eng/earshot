@@ -105,6 +105,7 @@ Version 1 does four things on both platforms: it shares your current track with 
 8. Pause or stop sharing from the app, and on Android also from the ongoing notification. When sharing is off the phone sends and receives nothing.
 9. Hide a feed item, block the person behind it, or report it.
 10. Clear local history and delete all server data from inside the app.
+11. Get a notification when new songs are found nearby, grouped so a crowd does not flood the phone, and turn it off in settings.
 
 ### Differences between the platforms
 
@@ -124,7 +125,7 @@ Version 1 does four things on both platforms: it shares your current track with 
 - Maps, location, distance or direction to another person.
 - Playing audio or previews inside Earshot.
 - Writing to the user's streaming account (likes, playlists).
-- Push notifications. The app checks for reactions while it runs.
+- Push notifications. Every notification is local: the app checks for reactions and nearby songs while it runs.
 
 ### Targets to measure, not promises
 
@@ -275,7 +276,7 @@ iPhone:
 - In the background, advertising is slower and scanning reports each phone once, at a lower rate.
 - With the screen off an iPhone scans passively and receives no scan response, so it needs the connection path to reach an Android phone.
 - iOS gives the app only a few seconds of running time per Bluetooth event. Answering a read, publishing the track and resolving sightings must fit in that time.
-- If the user force-quits Earshot, iOS stops relaunching it for Bluetooth events and sharing ends. The app must say so.
+- If the user force-quits Earshot, iOS stops relaunching it for Bluetooth events and sharing ends. No code runs after the swipe, so the app tells the user in two ways: a best-effort notification at the moment of the swipe, and a message on the next open (section 9, "Force-quit on iPhone").
 
 Both:
 
@@ -479,9 +480,9 @@ The server keeps no record of who met whom, apart from the blocks and reports a 
 | --- | --- | --- |
 | Radio module: sightings queue (native file) | `token`, first-seen time, strongest RSSI | Until drained by TypeScript, or 2 hours |
 | Radio module: token table (native file) | Own tokens with validity, server-time offset, `sharingUntil` | Until expired |
-| SQLite: `encounters` | `encounter_ref`, `title`, `artist`, `album`, `artwork_url`, `seen_at`, `reaction_sent`, `hidden` | User setting: 7, 30 (default) or 90 days |
+| SQLite: `encounters` | `encounter_ref`, `title`, `artist`, `album`, `artwork_url`, `seen_at`, `reaction_sent`, `hidden`, `notified` | User setting: 7, 30 (default) or 90 days |
 | SQLite: `inbox` | Reaction `id`, `kind`, track title and artist, `at`, `read` | 30 days |
-| SQLite: `settings` | Settings, allowed apps, inbox cursor | Until the app is reset |
+| SQLite: `settings` | Settings, allowed apps, inbox cursor, time of the last nearby-songs notification and today's count | Until the app is reset |
 | Secure store (iOS Keychain, Android Keystore) | Device secret | Until the app is reset |
 
 "Delete my data" calls `DELETE /v1/devices/me`, then wipes every local store and returns to onboarding.
@@ -536,6 +537,7 @@ apps/mobile/
 3. Refill tokens when fewer than `REFILL_BELOW` remain.
 4. Drain sightings and resolve them.
 5. Poll the inbox if the last poll is more than 5 minutes old.
+6. Post the nearby-songs and reactions notifications if they are due ("Notifications" below).
 
 A tick spends at most 8 seconds on network calls, so it fits inside an iPhone background wake.
 
@@ -572,6 +574,7 @@ Set through the app config:
 - The minimum iOS version is the lowest one the chosen Expo SDK supports.
 - The radio module creates its Core Bluetooth managers at app launch, before JavaScript loads, so a background relaunch can answer a read at once.
 - iPhone has no ongoing notification. The home screen shows the sharing state, and a local notification tells the user when a session has ended.
+- The app delegate's `applicationWillTerminate` schedules the "Sharing stopped" notification when sharing is on ("Force-quit on iPhone" below).
 
 ### Screens
 
@@ -581,7 +584,7 @@ Set through the app config:
 | Nearby (home) | Sharing switch with auto-off choice; "Now sharing" card or the reason nothing is shared; feed of encounters, newest first |
 | Encounter actions | Open in a music app, react, hide, block, report |
 | Activity | "Your music reached N people today"; reactions received |
-| Settings | Allowed apps (Android), auto-off default, history length, receive reactions on or off, clear history, delete my data, privacy policy, licences |
+| Settings | Allowed apps (Android), auto-off default, history length, receive reactions on or off, songs nearby notifications on or off, clear history, delete my data, privacy policy, licences |
 | Diagnostics (debug builds only) | Radio state, counters, current token, last wake, and buttons to publish a test track and inject a simulated sighting |
 
 Disclosure shown on Android before the notification-access settings page opens: "Earshot uses notification access for one thing: reading the title and artist of music playing in the apps you choose. It does not read or store your notifications."
@@ -595,7 +598,7 @@ Disclosure shown on Android before the notification-access settings page opens: 
 - Offline, with the number of sightings waiting.
 - Sharing on, nothing playing.
 - iPhone: music may be playing in an app Earshot cannot see. Show "On iPhone, Earshot works with Apple Music."
-- iPhone: the app was force-quit while sharing. On next open, say that sharing stopped.
+- iPhone: the app was force-quit while sharing. On next open, say that sharing stopped and offer to turn it back on ("Force-quit on iPhone" below).
 - Track not shared, with the reason from the backend.
 
 ### "Open in" links
@@ -611,8 +614,32 @@ The app builds a search link from artist and title, opens it with the system lin
 
 ### Notifications
 
+All notifications are local, posted by the app itself; the backend never sends any.
+
 - Android channel "Sharing status": low importance, ongoing, required by the foreground service.
 - Reactions on both platforms: a local notification, at most one per 10 minutes, grouping the reactions received since the last one. On iPhone it appears when the app next runs.
+
+#### Songs nearby
+
+A local notification tells the user that new songs were found nearby. It is on by default and can be turned off in settings.
+
+- Posted at step 6 of the tick, from encounters resolved `ok` that are not yet `notified`. On Android this happens in the background through the foreground service. On iPhone it happens during a Bluetooth wake, so it is best effort, like discovery itself.
+- Grouped: at most one notification per `NEARBY_NOTIFY_GAP` = 10 minutes, covering every new encounter since the last one. One song: "Song nearby: \<title> · \<artist>". Several: "N new songs nearby: \<title> · \<artist> and N−1 more".
+- Capped at `NEARBY_NOTIFY_DAILY_MAX` = 12 per local day. After the cap, encounters still appear in the feed without a notification.
+- Never posted while the app is in the foreground (the feed updates instead), and never for a hidden encounter or one from a blocked device. A token already resolved returns `duplicate` (section 7), so the same person and track is notified once.
+- Each notified encounter is marked `notified` in SQLite, whether or not the system displayed the notification.
+- Tapping the notification opens the Nearby feed.
+- Android channel "Songs nearby": default importance, no sound, grouped. iPhone: thread identifier `nearby`.
+- The text contains only the track title and artist, which are public by design. Nothing in it identifies the other person.
+
+#### Force-quit on iPhone
+
+iOS runs no code after the user swipes Earshot away, and the server cannot tell a force-quit from a phone that simply has nobody nearby. Detection is therefore local:
+
+- When sharing starts, the app stores `sharing_on` = true and `sharingUntil` in SQLite, next to the native token table.
+- `applicationWillTerminate`: if sharing is on, schedule a local notification in 1 second: "Sharing stopped because Earshot was closed. Open it to share again." iOS calls this only when the app is still running at the moment of the swipe, so this is best effort.
+- On launch: if `sharing_on` is true, `sharingUntil` is in the future, and the launch did not come from Core Bluetooth state restoration, the app was force-quit or the phone restarted. Show the home state "Sharing stopped because Earshot was closed" with a "Turn sharing back on" button, then set `sharing_on` = false so the message shows once.
+- A relaunch by state restoration means iOS ended the app itself, for example to free memory. Sharing continues silently.
 
 ### Quality bar
 
@@ -659,7 +686,7 @@ A stranger learns one thing from Earshot: a song was playing near them. The twel
 
 - People near you can see the song you are playing while sharing is on.
 - They do not see your name, your phone or where you are, but someone standing close may guess it is you.
-- Sharing stops when you turn it off or when the timer ends.
+- Sharing stops when you turn it off or when the timer ends. On iPhone it also stops if you swipe Earshot away in the app switcher.
 - Earshot never reads your notifications and never uses your location.
 
 Onboarding also suggests renaming the phone if its Bluetooth name contains the owner's name, because a device that connects can read it.
@@ -803,13 +830,16 @@ Gate: the owner uses it for a day on both platforms and confirms the product is 
 
 ### M4. Product screens and safety
 
-Build onboarding, every home state, the feed with "Open in" links, reactions, the inbox poll and its notification, the Activity screen, hide, block and report, settings, the auto-off timer, history length, clear history, and delete my data.
+Build onboarding, every home state, the feed with "Open in" links, reactions, the inbox poll and its notification, the songs nearby notification, force-quit detection on iPhone, the Activity screen, hide, block and report, settings, the auto-off timer, history length, clear history, and delete my data.
 
 - [ ] Component and store tests cover each home state listed in section 9.
 - [ ] Tests with the fake clock prove auto-off ends the session and old encounters are deleted locally.
 - [ ] A test proves "Delete my data" calls the backend and wipes every local store, including the native token table and queue.
 - [ ] Backend tests prove a block hides both directions as `none`, a reaction to a blocker is dropped, and one reference accepts one reaction.
+- [ ] Tests with the fake clock cover the songs nearby notification: grouping within `NEARBY_NOTIFY_GAP`, the daily cap, no notification in the foreground, none for hidden or blocked encounters, the setting turned off, and each encounter notified once.
+- [ ] Tests cover force-quit detection: a user launch with `sharing_on` and a future `sharingUntil` shows the message once; a state-restoration relaunch does not; an expired `sharingUntil` does not.
 - [ ] Human: a fresh install completes onboarding on both platforms; an iPhone and an Android phone exchange a reaction; each "Open in" link opens the right app.
+- [ ] Human: a locked Android phone shows one grouped notification when two phones playing music come into range; an iPhone shows one during a Bluetooth wake. Record whether the iPhone notification appeared and after how long.
 
 ### M5. Catalogue matching
 
@@ -864,7 +894,7 @@ Then run these steps:
 
 1. Wait for the next quarter-hour. Each phone serves a new token and is seen again.
 2. Turn Bluetooth off and on again on one phone of each platform. Sharing resumes without opening the app.
-3. Force-quit Earshot on an iPhone. Sharing stops, and the app says so when reopened.
+3. Force-quit Earshot on an iPhone, once with the app open and once from the background. Sharing stops, and the app says so when reopened. Record whether the "Sharing stopped" notification appeared in each case.
 4. Repeat the Android pair at 15 m, then through one interior wall. Record the result and the signal strength.
 5. With a BLE inspection app on a spare phone, connect to each test phone and record the Bluetooth name it returns.
 
@@ -954,7 +984,7 @@ When Earshot meets Spotify's criteria, apply for extended access and add Spotify
 
 ## 16. Open decisions
 
-Ten decisions belong to the owner. Each has a default, so the build is never blocked.
+Eleven decisions belong to the owner. Each has a default, so the build is never blocked.
 
 | Decision | Default if nobody decides | Needed before |
 | --- | --- | --- |
@@ -967,6 +997,7 @@ Ten decisions belong to the owner. Each has a default, so the build is never blo
 | Backend hosting | One container plus managed PostgreSQL, in the EU | M6 |
 | Languages | English only | M4 |
 | Auto-off default | 3 hours | M4 |
+| Songs nearby notification | On by default, grouped, at most one per 10 minutes and 12 per day | M4 |
 | Crash reporting | None | M6 |
 
 ## Sources
