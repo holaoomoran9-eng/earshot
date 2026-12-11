@@ -64,3 +64,20 @@ request then takes about a minute) and the purge job pauses while it sleeps.
       asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
       Expected: the deploy log shows "Migrations applied." and the service turns "Live";
       `curl https://<service>.onrender.com/v1/health` returns `{"status":"ok"}`.
+
+## iPhone test install with EAS Build (no Mac needed)
+
+EAS is set up (2026-12-11): Expo account `holaaomoran`, project `@holaaomoran/earshot`
+(`75ea936e-4897-4101-8bc4-426a4263b112`). The `preview` profile builds in Expo's cloud and points
+at the Render test backend.
+
+- [ ] Join the Apple Developer Program (above). EAS cannot sign an iPhone build without it.
+- [ ] Choose the final bundle identifier before the first iOS build: EAS registers it with Apple,
+      and `com.earshot.app` may already belong to someone else.
+- [ ] Register the iPhone: the agent runs `eas device:create`; open the link it prints on the
+      iPhone and install the profile it offers.
+- [ ] Build: the agent runs `eas build --platform ios --profile preview`. When it asks for the
+      Apple ID and password, type them yourself in the terminal.
+- [ ] Install: open the build link on the iPhone, install, then enable
+      **Settings → Privacy & Security → Developer Mode** and restart.
+      Expected: the app opens on "Nearby", and Diagnostics shows both `pong:…:ios` lines.

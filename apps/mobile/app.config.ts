@@ -67,5 +67,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Development builds talk to a local backend on the LAN; release builds use HTTPS (SPEC §9).
     // EAS `preview` and `production` set EARSHOT_API_URL to the Render test backend (eas.json).
     apiUrl: process.env.EARSHOT_API_URL ?? 'http://localhost:8080',
+    // Expo project @holaaomoran/earshot, used by EAS Build.
+    eas: { projectId: '75ea936e-4897-4101-8bc4-426a4263b112' },
   },
+  owner: 'holaaomoran',
 });
