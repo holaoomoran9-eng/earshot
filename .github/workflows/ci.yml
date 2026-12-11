@@ -14,12 +14,37 @@ on:
       - '**/*.md'
       - 'docs/**'
       - 'LICENSE'
+  # Manual run from the Actions tab: runs every job, including ios.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The ios job runs on macOS, billed at about 10x Linux. Run it on main, on manual runs, and on
+  # pull requests that touch what the iPhone build depends on.
+  changes:
+    name: changes (decide whether ios runs)
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          ios=true
+          if [ "$EVENT" = pull_request ]; then
+            ios_paths='^(apps/mobile/|packages/protocol/|scripts/(check-ios|check-plist|lib)\.mjs$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.github/workflows/)'
+            git diff --name-only "$BASE" HEAD | grep -qE "$ios_paths" || ios=false
+          fi
+          echo "ios=$ios" | tee -a "$GITHUB_OUTPUT"
+
   core:
     name: core (protocol, backend, app)
     runs-on: ubuntu-latest
@@ -95,6 +120,8 @@ jobs:
 
   ios:
     name: ios (Swift tests, simulator build, Info.plist check)
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
