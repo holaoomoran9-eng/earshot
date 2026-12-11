@@ -122,8 +122,8 @@ same with `ios`). Uninstall the old build first so onboarding runs.
 
 Release builds (from `docs/progress/M6-release.md`):
 
-- [ ] Create the Expo/EAS account and run `eas init` in `apps/mobile`; commit the `projectId` it
-      writes (not a secret).
+- [x] Create the Expo/EAS account and run `eas init` in `apps/mobile`; commit the `projectId` it
+      writes (not a secret). Done 2026-12-11: `@holaaomoran/earshot`.
 - [x] Set `EARSHOT_API_URL` (https) for the EAS `preview` and `production` builds: set in
       `eas.json` to the Render test backend (2026-12-11). Change it when production hosting exists.
 - [ ] Android signing: let EAS create the upload key on the first production build, or create one
@@ -186,3 +186,20 @@ request then takes about a minute) and the purge job pauses while it sleeps.
       asked for `DATABASE_URL`. Render generates `ENCOUNTER_REF_KEY` and `DEDUPE_KEY`.
       Expected: the deploy log shows "Migrations applied." and the service turns "Live";
       `curl https://<service>.onrender.com/v1/health` returns `{"status":"ok"}`.
+
+## iPhone test install with EAS Build (no Mac needed)
+
+EAS is set up (2026-12-11): Expo account `holaaomoran`, project `@holaaomoran/earshot`
+(`75ea936e-4897-4101-8bc4-426a4263b112`). The `preview` profile builds in Expo's cloud and points
+at the Render test backend.
+
+- [ ] Join the Apple Developer Program (above). EAS cannot sign an iPhone build without it.
+- [ ] Choose the final bundle identifier before the first iOS build: EAS registers it with Apple,
+      and `com.earshot.app` may already belong to someone else.
+- [ ] Register the iPhone: the agent runs `eas device:create`; open the link it prints on the
+      iPhone and install the profile it offers.
+- [ ] Build: the agent runs `eas build --platform ios --profile preview`. When it asks for the
+      Apple ID and password, type them yourself in the terminal.
+- [ ] Install: open the build link on the iPhone, install, then enable
+      **Settings → Privacy & Security → Developer Mode** and restart.
+      Expected: the app opens on "Nearby", and Diagnostics shows both `pong:…:ios` lines.
