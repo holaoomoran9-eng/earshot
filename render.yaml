@@ -1,0 +1,31 @@
+# Render Blueprint for the test backend (SPEC §16: one container plus managed PostgreSQL, in the EU).
+# PostgreSQL is hosted on Neon (Frankfurt); paste its connection string when Render asks for DATABASE_URL.
+services:
+  - type: web
+    name: earshot-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./apps/backend/Dockerfile
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/backend/**
+        - packages/protocol/**
+        - pnpm-lock.yaml
+        - render.yaml
+    envVars:
+      # passthrough is refused when NODE_ENV is production, and musicbrainz waits for M5,
+      # so this deployment is a test server.
+      - key: NODE_ENV
+        value: development
+      - key: CATALOG_MODE
+        value: passthrough
+      - key: ENCOUNTER_REF_KEY
+        generateValue: true
+      - key: DEDUPE_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
