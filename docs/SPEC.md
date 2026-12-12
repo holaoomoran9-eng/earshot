@@ -584,6 +584,7 @@ Set through the app config:
 | Nearby (home) | Sharing switch with auto-off choice; "Now sharing" card or the reason nothing is shared; feed of encounters, newest first |
 | Encounter actions | Open in a music app, react, hide, block, report |
 | Activity | "Your music reached N people today"; reactions received |
+| Today's tape (added 2026-12-12) | Today's local encounters in the order they were crossed, side A before noon and side B after; erase today's encounters after a confirmation; share the cassette as an image through the system share sheet (no photo-library permission). Local only: nothing is sent |
 | Settings | Allowed apps (Android), auto-off default, history length, receive reactions on or off, songs nearby notifications on or off, clear history, delete my data, privacy policy, licences |
 | Diagnostics (debug builds only) | Radio state, counters, current token, last wake, and buttons to publish a test track and inject a simulated sighting |
 

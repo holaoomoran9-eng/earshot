@@ -20,6 +20,8 @@ export interface EncounterStore {
   hide(encounterRef: string): Promise<void>;
   /** Deletes encounters seen before `before` (ms). Returns how many. */
   deleteBefore(before: number): Promise<number>;
+  /** Deletes encounters seen at or after `from` (ms), hidden ones too. Returns how many. */
+  deleteSince(from: number): Promise<number>;
   clear(): Promise<void>;
 }
 
@@ -89,6 +91,10 @@ export const encounters: EncounterStore = {
   },
   async deleteBefore(before) {
     const res = await (await openDb()).runAsync('DELETE FROM encounters WHERE seen_at < ?', before);
+    return res.changes;
+  },
+  async deleteSince(from) {
+    const res = await (await openDb()).runAsync('DELETE FROM encounters WHERE seen_at >= ?', from);
     return res.changes;
   },
   async clear() {

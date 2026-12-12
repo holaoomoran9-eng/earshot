@@ -130,6 +130,13 @@ export async function purgeIfDue(): Promise<void> {
   await purgeLocalHistory({ encounters, inbox }, now, (await settings.get()).historyDays);
 }
 
+/** Today's tape: erase today's catches from this phone. Nothing is sent (design, tape). */
+export async function eraseToday(now = Date.now()): Promise<void> {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  await encounters.deleteSince(d.getTime());
+}
+
 export async function clearHistory(): Promise<void> {
   await encounters.clear();
   await inbox.clear();

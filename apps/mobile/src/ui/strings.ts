@@ -37,6 +37,8 @@ export const strings = {
     dialA11y: 'Dial',
     echoes: 'ECHOES',
     echoesA11y: 'Echoes',
+    tape: 'TAPE',
+    tapeA11y: 'Tape',
   },
   air: {
     on: 'ON AIR',
@@ -88,8 +90,7 @@ export const strings = {
   silence: {
     title: 'Radio\nsilence.',
     titleA11y: 'Radio silence.',
-    // The design says "still on your tape"; the Tape tab is not built (owner, 2026-12-09).
-    body: 'Nothing leaves this phone and nothing comes in. Your catches stay on this phone.',
+    body: "Nothing leaves this phone and nothing comes in. Today's catches are still on your tape.",
     goFor: 'GO ON AIR FOR',
     duration: (h: number | null) => (h === null ? 'No limit' : `${h} h`),
     durationA11y: (h: number | null) =>
@@ -123,6 +124,33 @@ export const strings = {
     openSettings: 'Open Settings',
     allowAccess: 'Allow access',
     tryAgain: 'Try again',
+  },
+  tape: {
+    header: "TODAY'S TAPE",
+    headerA11y: "Today's tape",
+    erase: "Erase today's tape",
+    eraseConfirm:
+      'This deletes every song you caught today from this phone. Echoes you sent stay sent.',
+    eraseCancel: 'Cancel',
+    eraseYes: 'Erase',
+    label: (date: string, side: string, minutes: number) =>
+      `${date} · SIDE ${side} · ${minutes} MIN`,
+    labelA11y: (side: string, minutes: number) => `Side ${side}, ${minutes} minutes`,
+    songs: (n: number) =>
+      `${n} ${plural(n, 'song', 'songs')} from ${n} ${plural(n, 'stranger', 'strangers')}`,
+    blank: 'Blank tape',
+    title: 'The street made you a mixtape.',
+    body: 'Every song you caught today, in the order you crossed it. It lives on this phone only.',
+    emptyBody:
+      'Go on air and every song you catch today lands here, in the order you cross it. It lives on this phone only.',
+    rowA11y: (index: string, title: string, artist: string, time: string) =>
+      `${index}: ${title} by ${artist}, caught at ${time}`,
+    more: (side: string, n: number) => `+ ${n} more on side ${side}`,
+    sideBAtNoon: 'side B starts at noon',
+    showAll: 'Show the whole tape',
+    share: 'Share the tape cover',
+    shareTitle: "Today's tape",
+    shareFailed: 'The tape cover could not be shared. Try again.',
   },
   echoes: {
     header: 'ECHOES',
