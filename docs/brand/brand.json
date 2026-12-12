@@ -1,0 +1,16 @@
+{
+  "name": "Vice Versa",
+  "tagline": "You see their song. They see yours.",
+  "colors": {
+    "red": "#FF4B2B",
+    "ink": "#0D0E11",
+    "paper": "#F2F3EE"
+  },
+  "wordmark": {
+    "typeface": "Bricolage Grotesque",
+    "weight": 800,
+    "opticalSize": 64,
+    "tracking": "-0.03em",
+    "note": "Outlined in the logo files; no font needed to use them."
+  }
+}

@@ -7,7 +7,7 @@
     <service
       android:name="com.earshot.nowplaying.EarshotNotificationListener"
       android:exported="true"
-      android:label="Earshot"
+      android:label="Vice Versa"
       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
       <intent-filter>
         <action android:name="android.service.notification.NotificationListenerService" />

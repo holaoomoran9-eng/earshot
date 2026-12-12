@@ -160,7 +160,7 @@ class RadioService : Service() {
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setContentTitle(config.notificationTitle)
       .setContentText(if (paused) config.notificationPaused else text)
-      .setSmallIcon(applicationInfo.icon)
+      .setSmallIcon(R.drawable.ic_stat_vice_versa)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
