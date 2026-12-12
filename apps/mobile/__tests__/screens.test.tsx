@@ -10,6 +10,7 @@ import { EchoesScreen } from '../src/ui/screens/EchoesScreen';
 import { InSyncScreen } from '../src/ui/screens/InSyncScreen';
 import { Welcome } from '../src/ui/screens/Onboarding';
 import { SettingsView } from '../src/ui/screens/SettingsView';
+import { TapeScreen } from '../src/ui/screens/TapeScreen';
 import { strings } from '../src/ui/strings';
 
 const NOW = new Date(2026, 11, 9, 9, 10).getTime();
@@ -318,5 +319,52 @@ describe('encounter actions and the rest', () => {
     expect(onChange).toHaveBeenCalledWith({ receiveReactions: false });
     await fireEvent.press(screen.getByLabelText(strings.settings.delete));
     expect(onDeleteData).toHaveBeenCalled();
+  });
+});
+
+describe("Today's tape (design, owner 2026-12-12)", () => {
+  const morning = [
+    catchAt('a1', 72, { track: { title: 'Paper Lanterns', artist: 'Mireille Sato' } }),
+    catchAt('a2', 54, { track: { title: 'Salt & Neon', artist: 'Ouma' } }),
+    catchAt('a3', 28),
+    catchAt('a4', 5, { track: { title: 'Slow Orbit', artist: 'Vera Lune' } }),
+    catchAt('a5', 2, { track: { title: 'Kite Season', artist: 'Halden' } }),
+    catchAt('yesterday', 24 * 60),
+  ];
+
+  it('the cassette label, four rows in order, the rest folded; share and erase', async () => {
+    const onShare = jest.fn();
+    const onErase = jest.fn();
+    await r(<TapeScreen encounters={morning} now={NOW} onShare={onShare} onErase={onErase} />);
+    const hidden = { includeHiddenElements: true };
+    expect(screen.getByText('WED 9 DEC · SIDE A · 70 MIN', hidden)).toBeTruthy();
+    expect(screen.getByText('5 songs from 5 strangers', hidden)).toBeTruthy();
+    expect(screen.getByLabelText('Side A, 70 minutes. 5 songs from 5 strangers')).toBeTruthy();
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.getByText('Paper Lanterns')).toBeTruthy();
+    expect(screen.getByText('A4')).toBeTruthy();
+    expect(screen.queryByText('Kite Season')).toBeNull();
+    expect(screen.getByText('+ 1 more on side A · side B starts at noon')).toBeTruthy();
+    await fireEvent.press(screen.getByText('+ 1 more on side A · side B starts at noon'));
+    expect(screen.getByText('Kite Season')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(strings.tape.share));
+    expect(onShare).toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText(strings.tape.erase));
+    expect(onErase).toHaveBeenCalled();
+  });
+
+  it('a blank tape: no list, no share, no erase', async () => {
+    await r(
+      <TapeScreen
+        encounters={[catchAt('yesterday', 24 * 60)]}
+        now={NOW}
+        onShare={jest.fn()}
+        onErase={jest.fn()}
+      />,
+    );
+    expect(screen.getByLabelText(strings.tape.blank)).toBeTruthy();
+    expect(screen.getByText(strings.tape.emptyBody)).toBeTruthy();
+    expect(screen.queryByLabelText(strings.tape.share)).toBeNull();
+    expect(screen.queryByLabelText(strings.tape.erase)).toBeNull();
   });
 });

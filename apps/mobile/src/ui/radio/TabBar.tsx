@@ -8,11 +8,12 @@ import { colors, size } from '../theme';
 const TABS = [
   { href: '/', icon: 'tabDial', label: strings.tabs.dial, a11y: strings.tabs.dialA11y },
   { href: '/echoes', icon: 'tabEchoes', label: strings.tabs.echoes, a11y: strings.tabs.echoesA11y },
+  { href: '/tape', icon: 'tabTape', label: strings.tabs.tape, a11y: strings.tabs.tapeA11y },
 ] as const;
 
 /**
- * Two tabs (Dial, Echoes): the design's Tape tab is not built (owner, 2026-12-09). Uses Expo
- * Router directly rather than the navigator's tab bar props, whose shape differs between versions.
+ * Three tabs (Dial, Echoes, Tape; Tape confirmed by the owner 2026-12-12). Uses Expo Router
+ * directly rather than the navigator's tab bar props, whose shape differs between versions.
  */
 export function TabBar() {
   const insets = useSafeAreaInsets();

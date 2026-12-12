@@ -48,7 +48,8 @@ pnpm 12 in `~/.local/bin`, `openjdk@21` and `android-commandlinetools` via Homeb
 ## Design decisions (before M4)
 
 Decided by the owner on 2026-12-09: follow the design **without the Tape tab** (no photo-library
-permission). Dial and Echoes tabs and the In sync screen come from the design. Week bars are built
+permission). Changed 2026-12-12: the Tape tab is built, and its export goes through the system share
+sheet instead of the photo library, so there is still no photo-library permission. Dial and Echoes tabs and the In sync screen come from the design. Week bars are built
 from daily totals kept on the phone, so the API does not change. Screens the design does not cover
 (Open in sheet; hide, block and report; Settings; onboarding steps 2–4; home error states) are
 built plainly from the design tokens.
@@ -113,8 +114,8 @@ same with `ios`). Uninstall the old build first so onboarding runs.
 - [ ] Screens built plainly from the tokens because no design exists yet: catch sheet (Open in,
       Copy, hide, block, report), onboarding steps 2–4, Settings, allowed apps, licences, the
       home-screen notices, and the in-app PAUSE control. Provide designs or accept them.
-- [ ] With the Tape tab dropped, catches older than today are kept (history length) but not shown
-      anywhere. Accept, or add a plain history list?
+- [ ] Catches older than today are kept (history length) but not shown anywhere: the Tape tab
+      shows today only. Accept, or add a plain history list?
 - [ ] Set `privacyPolicyUrl` in `app.config.ts` `extra` once the policy is published (M6); the
       Settings row is disabled until then.
 
@@ -182,6 +183,19 @@ Versa"; code identifiers, the bundle id and the Expo slug still say "earshot".
 - [ ] Store graphics are ready in `docs/brand/store/`; screenshots still need the finished app.
 - [ ] Decide whether the store/legal documents (`docs/STORE_LISTING.md`, privacy policy, data
       safety, review notes) switch to "Vice Versa" now or once the name is cleared.
+
+## Today's tape (2026-12-12)
+
+From `docs/progress/tape.md`. Screens built without a design or with a reading of the design:
+
+- [ ] Blank tape (no catch yet today): plain, not designed. Cassette titled "Blank tape", no list,
+      no share or erase buttons.
+- [ ] Erase confirmation wording (system alert) is not designed.
+- [ ] The label's "N MIN" is read as the time from the first to the last catch on the current side
+      (tracks carry no duration). "N songs from N strangers" counts each catch as one stranger:
+      catches are unlinkable, so two catches can be the same person. Accept or reword.
+- [ ] "Share the tape cover" replaces the designed "Save the tape cover" (share sheet, no
+      photo-library permission). Check the shared image on both platforms.
 
 ## Test backend on Render + Neon
 

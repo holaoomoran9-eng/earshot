@@ -10,6 +10,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="echoes" />
+      <Tabs.Screen name="tape" />
     </Tabs>
   );
 }

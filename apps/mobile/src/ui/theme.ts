@@ -124,3 +124,26 @@ export const echoKinds = [
 ] as const;
 
 export type EchoKind = (typeof echoKinds)[number]['kind'];
+
+// Cassette on Today's tape (DESIGN.md `Cassette`, exact values from screens/tape.html), drawn at
+// this size and scaled to the screen width.
+export const cassette = {
+  width: 350,
+  height: 214,
+  radius: 14,
+  label: { inset: 14, height: 92, radius: 6, stripe: 10, padX: 14, lineTop: 10, titleTop: 8 },
+  labelLine: { fontFamily: fonts.mono400, fontSize: 11, lineHeight: 14, letterSpacing: 1.1 },
+  labelTitle: { fontFamily: fonts.display800, fontSize: 20, lineHeight: 22, letterSpacing: -0.2 },
+  window: { left: 65, top: 118, width: 220, height: 60 },
+  reel: { size: 40, inset: 10, thin: 6, thick: 12 },
+  slot: { inset: 58, top: 22, height: 16, radius: 3 },
+  screw: { size: 8, inset: 18, bottom: 12 },
+  lip: { inset: 110, height: 22, radius: 8 },
+} as const;
+
+/** Tape rows: index and time in 12 pt mono (screens/tape.html). */
+export const tapeRow = {
+  height: 44,
+  indexWidth: 30,
+  mono: { fontFamily: fonts.mono400, fontSize: 12, lineHeight: 15 },
+} as const;

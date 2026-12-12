@@ -32,6 +32,11 @@ export class MemoryEncounters implements EncounterStore {
     for (const [k, e] of this.rows) if (e.seenAt < before && this.rows.delete(k)) n++;
     return n;
   }
+  async deleteSince(from: number) {
+    let n = 0;
+    for (const [k, e] of this.rows) if (e.seenAt >= from && this.rows.delete(k)) n++;
+    return n;
+  }
   async clear() {
     this.rows.clear();
   }
