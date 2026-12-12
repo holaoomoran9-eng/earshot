@@ -34,7 +34,7 @@ const devHttp = !release && apiUrl.startsWith('http://');
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Earshot',
+  name: 'Vice Versa',
   slug: 'earshot',
   scheme: 'earshot',
   version: '0.1.0',
@@ -49,12 +49,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(process.env.EARSHOT_APPLE_TEAM_ID
       ? { appleTeamId: process.env.EARSHOT_APPLE_TEAM_ID }
       : {}),
+    // Brand icons: docs/brand/app. iOS draws its own background for the dark and tinted icons.
+    icon: {
+      light: './assets/icon.png',
+      dark: './assets/ios-dark.png',
+      tinted: './assets/ios-tinted.png',
+    },
     supportsTablet: false,
     infoPlist: {
       NSBluetoothAlwaysUsageDescription:
-        'Earshot uses Bluetooth to swap an anonymous code with people nearby.',
+        'Vice Versa uses Bluetooth to swap an anonymous code with people nearby.',
       NSAppleMusicUsageDescription:
-        'Earshot reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
+        'Vice Versa reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
       UIBackgroundModes: ['bluetooth-central', 'bluetooth-peripheral'],
       ...(devHttp ? { NSAppTransportSecurity: { NSAllowsLocalNetworking: true } } : {}),
     },
@@ -63,7 +69,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: 'com.earshot.app',
     adaptiveIcon: {
       foregroundImage: './assets/android-icon-foreground.png',
-      backgroundImage: './assets/android-icon-background.png',
+      backgroundColor: '#FF4B2B',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     blockedPermissions: BLOCKED_PERMISSIONS,
@@ -74,6 +80,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     './plugins/withoutBiometrics',
     'expo-router',
     'expo-status-bar',
+    [
+      // The splash runs straight into the dark app: brand mark on ink (docs/brand/README.md).
+      'expo-splash-screen',
+      { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: '#0D0E11' },
+    ],
     'expo-sqlite',
     'expo-secure-store',
     'expo-image',

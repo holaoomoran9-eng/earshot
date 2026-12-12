@@ -989,7 +989,7 @@ Eleven decisions belong to the owner. Each has a default, so the build is never 
 | Decision | Default if nobody decides | Needed before |
 | --- | --- | --- |
 | Minimum age | 16 and over, self-declared in onboarding | M4, then legal review before launch |
-| Public name | Earshot | M6 |
+| Public name | Vice Versa (decided 2026-12-12; brand kit in `docs/brand/`). Code identifiers keep "earshot" | M6 |
 | What the iPhone app promises if two locked iPhones rarely find each other | Keep the feature and say in the app that discovery works best with Earshot open | The M2 gate |
 | Accepting that a connecting device can read the phone's Bluetooth name | Accept it, with the renaming hint in onboarding | The M2 gate |
 | Build service | EAS Build, with local builds still possible | M0 |

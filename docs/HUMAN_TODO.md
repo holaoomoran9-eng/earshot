@@ -167,6 +167,22 @@ Privacy and stores (from `docs/progress/M6-docs.md`):
 - [ ] Before filling Play Console, check the permission list of the **release** merged manifest
       (`pnpm run check:release` prints it; 10 permissions, no location, at the last run).
 
+## Branding: Vice Versa (2026-12-12)
+
+The brand kit is in `docs/brand/`. The app's visible name, icons, splash and copy now say "Vice
+Versa"; code identifiers, the bundle id and the Expo slug still say "earshot".
+
+- [ ] Clear the name: the brand README found a "Viceversa" social app and a Shopify app. Check App
+      Store Connect, Google Play and the trademark registers before release.
+- [ ] Red as a brand background departs from the design rule that `signal` red means "on air"
+      only. The app keeps red off its screens (it appears only on the icon); decide whether the
+      store and social graphics may use it.
+- [ ] Look at the icon on a real iPhone (default, dark, tinted) and Android home screen (adaptive
+      and themed), and at the Android status-bar icon while sharing.
+- [ ] Store graphics are ready in `docs/brand/store/`; screenshots still need the finished app.
+- [ ] Decide whether the store/legal documents (`docs/STORE_LISTING.md`, privacy policy, data
+      safety, review notes) switch to "Vice Versa" now or once the name is cleared.
+
 ## Test backend on Render + Neon
 
 Google Cloud was dropped: its billing account was closed and "not in good standing". The test

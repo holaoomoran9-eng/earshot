@@ -19,9 +19,9 @@ const word = (n: number) => WORDS[n] ?? String(n);
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const strings = {
-  appName: 'Earshot',
+  appName: 'Vice Versa',
   sharing: {
-    notificationTitle: 'Earshot is sharing',
+    notificationTitle: 'Vice Versa is sharing',
     notificationStop: 'Stop',
     channelName: 'Sharing status',
     notificationWaiting: 'Waiting for music',
@@ -29,7 +29,7 @@ export const strings = {
     notificationPause: 'Pause',
     notificationResume: 'Resume',
     notificationPaused: 'Paused. Nothing is sent or received.',
-    sessionEndedTitle: 'Earshot is off air',
+    sessionEndedTitle: 'Vice Versa is off air',
     sessionEndedBody: 'Your sharing session ended. Nothing is sent or received now.',
   },
   tabs: {
@@ -65,7 +65,7 @@ export const strings = {
         not_in_catalogue: 'It is not in the music catalogue, so nearby phones would see nothing.',
         catalogue_busy: 'The catalogue is busy. It will try again in a moment.',
       })[reason] ?? `Reason: ${reason}`,
-    iphoneAppleMusic: 'On iPhone, Earshot works with Apple Music.',
+    iphoneAppleMusic: 'On iPhone, Vice Versa works with Apple Music.',
     sessionPaused: 'Sharing is paused. Nothing is sent or received.',
     caughtAt: (time: string, ago: string) => `CAUGHT AT ${time} · ${ago}`,
     ago: (minutes: number) =>
@@ -105,15 +105,15 @@ export const strings = {
     fact2: 'Your anonymous code changes every 15 minutes.',
   },
   notices: {
-    forceQuit: 'Sharing stopped because Earshot was closed from the app switcher.',
+    forceQuit: 'Sharing stopped because Vice Versa was closed from the app switcher.',
     stoppedExpired: 'Sharing stopped: the timer ended.',
     stoppedNative: 'Sharing was stopped from the notification.',
     stoppedMusicAccess: 'Sharing stopped because music access was turned off.',
     bluetoothOff: 'Bluetooth is off. Turn it on to share and to catch songs nearby.',
-    permissionDenied: 'Earshot needs the Nearby devices permission to share.',
-    permissionDeniedIos: 'Earshot needs Bluetooth access to share. Turn it on in Settings.',
-    musicAccessAndroid: 'Earshot needs notification access to read the song you are playing.',
-    musicAccessIos: 'Earshot needs Apple Music access to read the song you are playing.',
+    permissionDenied: 'Vice Versa needs the Nearby devices permission to share.',
+    permissionDeniedIos: 'Vice Versa needs Bluetooth access to share. Turn it on in Settings.',
+    musicAccessAndroid: 'Vice Versa needs notification access to read the song you are playing.',
+    musicAccessIos: 'Vice Versa needs Apple Music access to read the song you are playing.',
     cannotBroadcast:
       'This phone cannot broadcast over Bluetooth. You can still catch songs from people nearby.',
     offline: (n: number) =>
@@ -155,7 +155,7 @@ export const strings = {
     },
     none: 'No echoes yet. They show up here when someone nearby reacts to your song.',
     off: 'Echoes are switched off in Settings. Nothing is shown or notified.',
-    notifyTitle: 'Earshot',
+    notifyTitle: 'Vice Versa',
     notifyOne: (title: string) => `Someone nearby reacted to ${title}`,
     notifyMany: (n: number) => `${n} echoes came back to your music`,
     channelName: 'Echoes',
@@ -219,20 +219,21 @@ export const strings = {
       yes: 'Sounds fair',
       no: 'Not for me',
       footer: 'NO ACCOUNT · NO LOCATION · NO CHAT',
-      left: 'Nothing was registered and nothing was sent. You can close Earshot.',
+      left: 'Nothing was registered and nothing was sent. You can close Vice Versa.',
       back: 'Back',
     },
     age: {
       title: (age: number) => `Are you ${age} or older?`,
-      body: 'Earshot is for people old enough to decide what they share with strangers.',
+      body: 'Vice Versa is for people old enough to decide what they share with strangers.',
       yes: (age: number) => `Yes, I am ${age} or older`,
       no: 'No',
-      tooYoung: (age: number) => `Earshot is for people ${age} and over. Nothing was registered.`,
-      failed: 'Could not reach Earshot. Check your connection and try again.',
+      tooYoung: (age: number) =>
+        `Vice Versa is for people ${age} and over. Nothing was registered.`,
+      failed: 'Could not reach Vice Versa. Check your connection and try again.',
     },
     bluetooth: {
       title: 'Bluetooth swaps an anonymous code.',
-      body: 'Nearby phones swap a random code that changes every 15 minutes. Earshot never uses your location.',
+      body: 'Nearby phones swap a random code that changes every 15 minutes. Vice Versa never uses your location.',
       stops: 'Sharing stops when you turn it off or when the timer ends.',
       rename:
         "A phone that connects can read your phone's Bluetooth name. If it contains your name, rename your phone in its settings.",
@@ -240,23 +241,23 @@ export const strings = {
       iosNext: 'Continue',
       iosNote: 'iPhone asks for Bluetooth the first time you go on air.',
       denied:
-        'Without this permission Earshot can neither share nor catch songs. You can allow it later in Settings.',
+        'Without this permission Vice Versa can neither share nor catch songs. You can allow it later in Settings.',
       skip: 'Not now',
     },
     music: {
       title: 'Which song is playing?',
       androidBody:
-        'Earshot uses notification access for one thing: reading the title and artist of music playing in the apps you choose. It does not read or store your notifications.',
+        'Vice Versa uses notification access for one thing: reading the title and artist of music playing in the apps you choose. It does not read or store your notifications.',
       iosBody:
-        'Earshot reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
-      iosLimit: 'On iPhone, Earshot works with Apple Music.',
+        'Vice Versa reads the title and artist of the song playing in Apple Music so people nearby can see it while sharing is on.',
+      iosLimit: 'On iPhone, Vice Versa works with Apple Music.',
       androidButton: 'Open notification access',
       iosButton: 'Allow Apple Music access',
       granted: 'Music access is on.',
       apps: 'Choose music apps',
       notifications: 'Tell me when someone echoes',
       notificationsOn: 'Echo notifications are on.',
-      never: 'Earshot never reads your notifications and never uses your location.',
+      never: 'Vice Versa never reads your notifications and never uses your location.',
       done: 'Done',
       later: 'Later',
     },
@@ -265,8 +266,8 @@ export const strings = {
     title: 'Settings',
     musicApps: 'Music apps',
     musicAppsHelp:
-      'Earshot reads only the apps switched on here. The app name never leaves your phone.',
-    allowedApps: 'Music apps Earshot may read',
+      'Vice Versa reads only the apps switched on here. The app name never leaves your phone.',
+    allowedApps: 'Music apps Vice Versa may read',
     notInstalled: 'not installed',
     autoOff: 'Go on air for, by default',
     history: 'Keep catches for',
@@ -278,9 +279,9 @@ export const strings = {
     clearYes: 'Clear',
     delete: 'Delete my data',
     deleteConfirm:
-      'This deletes everything Earshot holds about this phone, on the server and here, and starts over.',
+      'This deletes everything Vice Versa holds about this phone, on the server and here, and starts over.',
     deleteYes: 'Delete everything',
-    deleteFailed: 'Could not reach Earshot, so nothing was deleted. Try again when online.',
+    deleteFailed: 'Could not reach Vice Versa, so nothing was deleted. Try again when online.',
     privacy: 'Privacy policy',
     privacyMissing: 'The privacy policy is published before launch.',
     licences: 'Licences',

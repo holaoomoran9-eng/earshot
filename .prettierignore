@@ -9,3 +9,6 @@ apps/mobile/.expo/
 apps/mobile/modules/*/android/build/
 docs/design/
 .claude/worktrees/
+
+# Brand kit, kept exactly as supplied by the designer
+docs/brand/

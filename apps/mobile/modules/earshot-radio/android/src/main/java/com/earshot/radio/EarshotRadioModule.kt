@@ -73,7 +73,7 @@ class EarshotRadioModule : Module() {
         androidx.core.app.NotificationCompat.Builder(context, REACTIONS_CHANNEL)
           .setContentTitle(title)
           .setContentText(body)
-          .setSmallIcon(context.applicationInfo.icon)
+          .setSmallIcon(R.drawable.ic_stat_vice_versa)
           .setAutoCancel(true)
           .setContentIntent(open)
           .build(),
