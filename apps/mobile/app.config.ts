@@ -44,7 +44,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   platforms: ['ios', 'android'],
   ios: {
     // Placeholder identifier; the owner sets the final one before App Store Connect (HUMAN_TODO).
-    bundleIdentifier: 'com.earshot.app',
+    bundleIdentifier: process.env.EARSHOT_IOS_BUNDLE_ID ?? 'com.earshot.app',
+    // Signing team for local device builds (e.g. a free Personal Team); EAS sets its own.
+    ...(process.env.EARSHOT_APPLE_TEAM_ID
+      ? { appleTeamId: process.env.EARSHOT_APPLE_TEAM_ID }
+      : {}),
     supportsTablet: false,
     infoPlist: {
       NSBluetoothAlwaysUsageDescription:
